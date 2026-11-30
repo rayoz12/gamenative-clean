@@ -146,6 +146,33 @@ independently buildable and testable.
 - Manual smoke test: install, log in, create container, install/launch a game, open settings.
 - Verify no sponsor cards, no membership prompts, no AI help, no telemetry calls.
 
+## Testing glossary
+
+### What "create a container" means
+A container is an isolated Wine/Proton runtime environment for a game. Creating one
+creates a new user prefix directory under the image filesystem (for example
+`home/xuser-<id>`), writes its JSON config (wine version, DXVK/VKD3D, graphics
+driver, env vars, Steam type, etc.), and symlinks it as the active prefix. It is
+the equivalent of making a new Wine prefix with a specific runtime configuration.
+
+### How an implementation agent can test without a device
+- Run targeted unit tests for changed utilities:
+  - `./gradlew :app:testModernDebugUnitTest --tests "app.gamenative.utils.ContainerUtilsTest"` (if present)
+  - `./gradlew :app:testModernDebugUnitTest --tests "app.gamenative.utils.BestConfigServiceTest"`
+  - `./gradlew :app:testModernDebugUnitTest --tests "app.gamenative.utils.CommunityConfigApplicationTest"`
+- Run the full unit suite for the touched flavor:
+  - `./gradlew :app:testModernDebugUnitTest`
+- Compile all flavors to catch resource/API breakage:
+  - `./gradlew :app:assembleModernDebug :app:assembleLegacyDebug`
+
+### Manual verification checklist
+1. Fresh install -> onboarding/login.
+2. Create a new container from the UI and confirm `steamType` defaults to `normal`.
+3. Launch a Steam game and confirm the headed Steam client UI appears.
+4. Open game options and confirm no sponsor cards, no AI help item, and Optimize runs without a paywall.
+5. Boot repeatedly and confirm no sponsor cards or sponsor network calls.
+6. Inspect network/logcat and confirm no PostHog/telemetry events.
+
 ## Suggested order
 
 1. PR 1 (Steam headed default)
