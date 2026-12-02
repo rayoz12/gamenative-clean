@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.gamenative.PrefManager
 import app.gamenative.api.prepareCommunityConfigForApply
 import app.gamenative.api.sanitizeCommunityConfig
+import com.winlator.container.Container
 import com.winlator.container.ContainerData
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -131,7 +132,9 @@ class CommunityConfigApplicationTest {
         assertEquals(allowedKeys, result.config.keys)
 
         val updated = ContainerUtils.applyBestConfigMapToContainerData(
-            containerData = ContainerData(startupSelection = 0),
+            // Start on headless: the community payload names "normal", but steamType is not an
+            // allowed community key and must not override the container's existing value.
+            containerData = ContainerData(startupSelection = 0, steamType = Container.STEAM_TYPE_HEADLESS),
             bestConfigMap = result.config,
         )
 
