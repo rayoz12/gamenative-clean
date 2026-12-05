@@ -63,40 +63,23 @@ internal fun LibraryDetailPane(
                     GogRecommendationsRepository.getRecommendedGame(libraryItem.recommendedGameId)
                         ?: RecommendationRepository.getCurrentRecommendation(context)
                 }
-                if (game != null && PrefManager.usageAnalyticsEnabled) {
-                    if (libraryItem.isFeatured) {
-                        PostHog.capture(
-                            event = "featured_opened",
-                            properties = mapOf(
-                                "campaign_id" to (game?.id ?: ""),
-                                "game_name" to (game?.name ?: ""),
-                                "source" to libraryItem.recSource,
-                                "rank" to libraryItem.index,
-                                "status" to (game?.featuredStatus ?: ""),
-                                "cta_count" to (game?.featuredCtas?.size ?: 0),
-                                "cta_types" to (game?.featuredCtas?.map { it.type } ?: emptyList<String>()),
-                            ),
-                        )
-                    } else {
-                        PostHog.capture(
-                            event = "recommendation_opened",
-                            properties = mapOf(
-                                "game_name" to (game?.name ?: ""),
-                                "game_id" to (game?.id ?: ""),
-                                "rank" to libraryItem.index,
-                                "source" to libraryItem.recSource,
-                                "seed_count" to libraryItem.recSeedCount,
-                                "because_played" to (game?.becausePlayed ?: ""),
-                            ),
-                        )
-                    }
+                if (game != null && PrefManager.usageAnalyticsEnabled && !libraryItem.isFeatured) {
+                    PostHog.capture(
+                        event = "recommendation_opened",
+                        properties = mapOf(
+                            "game_name" to (game?.name ?: ""),
+                            "game_id" to (game?.id ?: ""),
+                            "rank" to libraryItem.index,
+                            "source" to libraryItem.recSource,
+                            "seed_count" to libraryItem.recSeedCount,
+                            "because_played" to (game?.becausePlayed ?: ""),
+                        ),
+                    )
                 }
             }
             game?.let { rec ->
                 RecommendedGameScreen(
                     game = rec,
-                    recRank = libraryItem.index,
-                    recSource = libraryItem.recSource,
                     onBack = onBack,
                 )
             }

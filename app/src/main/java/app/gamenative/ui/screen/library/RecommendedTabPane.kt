@@ -258,22 +258,7 @@ private class RecImpressionTracker {
         val key = (if (item.isFeatured) "featured:" else "gog:") + item.recommendedGameId
         if (!RecImpressionSession.seen.add(key)) return
         Timber.tag("RecImpression").d("emit rank=%d %s", index, item.name)
-        if (item.isFeatured) {
-            val campaign = featured.getOrNull(index)
-            ConversionTracker.track(
-                "featured_impression",
-                mapOf(
-                    "campaign_id" to item.recommendedGameId,
-                    "game_name" to item.name,
-                    "rank" to index,
-                    "source" to item.recSource,
-                    "layout" to layout.name,
-                    "status" to (campaign?.status ?: ""),
-                    "cta_count" to (campaign?.actions?.size ?: 0),
-                    "cta_types" to (campaign?.actions?.map { it.type.uppercase() } ?: emptyList()),
-                ),
-            )
-        } else {
+        if (!item.isFeatured) {
             ConversionTracker.track(
                 "recommendation_impression",
                 mapOf(

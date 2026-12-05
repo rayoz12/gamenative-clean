@@ -168,7 +168,6 @@ data class GogRecCard(
     val capsuleImage: String,
     val heroImage: String,
     val storeUrl: String,
-    val affiliateUrl: String,
     val priceLabel: String?,
     val basePriceLabel: String?,
     val discountLabel: String?,
