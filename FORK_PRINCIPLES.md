@@ -2,6 +2,15 @@
 
 Status: living document. These principles decide what this fork keeps, changes, and removes.
 
+## Branch model
+
+- `master` tracks `utkarshdalal/GameNative:master` and must stay identical to upstream.
+- `clean` is the fork integration branch. It carries this document, the fork plan, and
+  the merged fork changes.
+- Feature branches and PRs target `clean`, never `master`.
+- Keep the fork's own commits out of `master`; upstream can then be fast-forwarded
+  without conflicts.
+
 ## Purpose
 
 This fork exists to keep GameNative useful for running games the user already owns, while removing the parts of the app that advertise, profile, monetize, or require an account.
