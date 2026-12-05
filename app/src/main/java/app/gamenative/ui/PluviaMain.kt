@@ -89,7 +89,6 @@ import app.gamenative.service.ubisoft.UbisoftAuthManager
 import app.gamenative.service.ubisoft.UbisoftConstants
 import app.gamenative.service.amazon.AmazonService
 import app.gamenative.theme.ThemeManager
-import app.gamenative.utils.ConversionTracker
 import com.posthog.PostHog
 import app.gamenative.ui.component.AchievementOverlay
 import app.gamenative.ui.component.ConnectionStatusBanner
@@ -380,11 +379,6 @@ fun trackAiDebug(event: String, properties: Map<String, Any> = emptyMap()) {
 private fun trackGameLaunched(context: Context, appId: String) {
     val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
     val gameName = ContainerUtils.resolveGameName(appId)
-    val attribution = if (gameSource == GameSource.STEAM) {
-        ConversionTracker.campaignAttribution(runCatching { ContainerUtils.extractGameIdFromContainerId(appId) }.getOrNull())
-    } else {
-        emptyMap()
-    }
     PostHog.capture(
         event = "game_launched",
         properties = mapOf(
@@ -394,7 +388,7 @@ private fun trackGameLaunched(context: Context, appId: String) {
             "play_integrity_available" to PrefManager.playIntegrityAvailable,
             "session_uuid" to GameSessionId.newLaunch(),
             "config_source" to SessionReport.launchConfigSource(context, appId),
-        ) + attribution,
+        ),
     )
 }
 
@@ -2146,9 +2140,7 @@ fun PluviaMain(
                     text = state.bootingSplashText,
                     progress = state.bootingSplashProgress,
                     heroImageUrl = state.bootingSplashHeroImageUrl,
-                    bootAd = state.bootAd,
                     onAbort = { viewModel.abortBoot() },
-                    onDismissAd = { optOut -> viewModel.dismissBootAd(optOut) },
                 )
             }
 
