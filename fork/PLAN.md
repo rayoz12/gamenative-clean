@@ -1,8 +1,8 @@
 # GameNative fork plan
 
-This fork removes the "garbage" sponsor/paywall/AI-help surfaces, disables all
-telemetry, and switches the default Steam client from headless to the headed
-(GUI) client.
+This fork removes the sponsor/paywall/AI-help surfaces, disables all telemetry,
+and removes the GameNative account and monetization stack. The Windows Steam
+client type stays at the upstream default; headed mode is not part of this fork.
 
 ## 1. Remove sponsor (boot-screen ads)
 
@@ -21,20 +21,30 @@ Changes:
 - Remove boot-ad toggles from settings and the related prefs.
 - Remove sponsor impression reporting calls in `MainViewModel`/`ConversionTracker`.
 
-## 2. Remove paid features (membership / Optimize gating)
+## 2. Remove GameNative accounts, billing, and paid features
 
 Files:
-- `app/src/main/java/app/gamenative/billing/Membership.kt`
-- `app/build.gradle.kts` (`release-gold`)
-- `app/src/main/java/app/gamenative/ui/screen/support/SupportUpgradeDialog.kt`
-- `app/src/main/java/app/gamenative/optimize/*`
+- `app/src/main/java/app/gamenative/billing/*`
+- `app/src/main/java/app/gamenative/api/AccountApi.kt`
+- `app/src/main/java/app/gamenative/api/PendingCheckout.kt`
+- `app/src/main/java/app/gamenative/ui/component/dialog/AccountSignInDialog.kt`
+- `app/src/main/java/app/gamenative/ui/screen/settings/SettingsGroupGameNativeAccount.kt`
+- `app/src/main/java/app/gamenative/ui/screen/support/*`
 - `app/src/main/java/app/gamenative/ui/screen/library/components/GameOptionsPanel.kt`
+- `app/src/main/java/app/gamenative/optimize/*`
+- `app/build.gradle.kts` (`release-gold`, RevenueCat)
 
 Changes:
-- Make `Membership.isMember()` always `true` (or default `BuildConfig.GOLD` to `true`).
-- Stop presenting `SupportUpgradeDialog`.
-- Make Optimize always available (remove premium gating).
-- Remove/ignore billing and checkout entry points where practical.
+- Remove the GameNative account system: sign-up, sign-in, profile, account
+  settings, account tokens, and account-backed support.
+- Remove billing, checkout, pending checkouts, memberships, plans, trials,
+  tips, donor lists, and all paid entry points.
+- Remove Play Billing and RevenueCat; remove `release-gold`/`GOLD`.
+- Remove the paywall and premium UI; Optimize stays only if it can run locally
+  without an account.
+- Remove account-gated community themes or make browsing anonymous.
+- Keep Steam, Epic, GOG, and Amazon store logins: those are the user's own
+  accounts, not GameNative accounts.
 
 ## 3. Remove AI help
 
@@ -52,22 +62,15 @@ Changes:
 - Disable `maybeOfferAiDebugRun` calls.
 - Remove suggestion appliers and related UI wiring where feasible.
 
-## 4. Enable headed Steam client (not headless)
+## 4. Headed Steam default (closed — not part of this fork)
 
-Files:
-- `app/src/main/java/com/winlator/core/DefaultVersion.java`
-- `app/src/main/java/app/gamenative/utils/ContainerUtils.kt`
-- `app/src/main/java/com/winlator/container/ContainerData.kt`
-- `app/src/main/java/app/gamenative/utils/BestConfigService.kt`
-- `app/src/main/java/app/gamenative/ui/component/dialog/ContainerConfigDialog.kt`
-- `app/src/main/java/app/gamenative/ui/component/dialog/GeneralTab.kt`
+This was PR 1 and is closed. Changing `steamType` did not change the login
+mechanism: GameNative still authenticates through JavaSteam and injects the
+refresh token into whichever Steam mode is selected. Headed mode also stays
+heavier and upstream still recommends headless.
 
-Changes:
-- Change default `STEAM_TYPE` from `STEAM_TYPE_HEADLESS` to `STEAM_TYPE_NORMAL`.
-- Update all `setContainerDefaults` branches and XR overrides accordingly.
-- Update `ContainerData` default/fallback.
-- Keep headless selectable in `GeneralTab`.
-- Update tests that assert headless defaults (`CommunityConfigApplicationTest`, `BestConfigServiceTest`).
+Do not change the Steam client default or the XR headless override. The rest of
+the old PR 1 text is kept only in `fork/PR_PLAN.md` for history.
 
 ## 5. Remove all telemetry
 

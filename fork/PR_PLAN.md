@@ -11,13 +11,19 @@ independently buildable and testable. The guiding rule is:
 > us validate each PR with unit tests before removing plumbing.
 
 The current code is large enough that deleting a subsystem in one go is risky.
-For example, `ConversionTracker` has 83 call sites and `SessionReport` also
-contains non-telemetry, locally-used diagnostics. The PRs below therefore
+For example, `ConversionTracker` has about 17 call sites and `SessionReport`
+also contains non-telemetry, locally-used diagnostics. The PRs below therefore
 separate "disable" from "delete".
+
+`FORK_PRINCIPLES.md` is authoritative. PR 1 is closed. Where this plan differs
+from the principles document, the principles document wins.
 
 ---
 
 ## PR 1 — Default to headed Steam client
+
+> **Status: closed.** This did not change login, and it is not part of the
+> fork's principles. The rest of this section is kept for history only.
 
 ### Why this is first
 It is the smallest change and unblocks manual verification of the rest of the
@@ -89,8 +95,12 @@ light, and ultralight selectable in the container UI.
 
 ### Scope
 Disable the sponsor card system at its choke points, then remove the settings
-toggles and dead UI. This PR does **not** remove the house recommendation card
-(`bootScreenRecommendationsEnabled`), only the paid sponsor card path.
+toggles and dead UI.
+
+> **Superseded detail:** `FORK_PRINCIPLES.md` withdraws the earlier "keep the
+> house recommendation card" exception. Remove the affiliate recommendation
+> card and its tracking too. A non-commercial, untracked discovery feature may
+> return later; until then, no promotional card remains.
 
 ### Exact code changes
 
@@ -149,65 +159,136 @@ toggles and dead UI. This PR does **not** remove the house recommendation card
 
 ---
 
-## PR 3 — Remove paid feature gating
+## PR 3 — Remove GameNative accounts, billing, and paid features
 
 ### Scope
-Make the membership state always “active” locally, remove the paywall UI, and
-make Optimize available without a plan. This does **not** remove the Optimize
-engine itself; it removes the gating around it.
+Remove the entire GameNative account and monetization stack. The fork must ship
+no sign-up, account, plan, trial, checkout, subscription, tip, donor list, paid
+support, or entitlement check. Store logins (Steam, Epic, GOG, Amazon) stay:
+those are the user's own accounts and are required to access their libraries.
+
+This supersedes the earlier "make `isMember()` return true" approach. Hiding the
+paywall is not enough; the code, network calls, settings, and entry points must
+go.
+
+Optimize stays only if it can run without a GameNative account. Remove its
+account-backed server path and keep the local engine/rules, or remove Optimize
+if it cannot work without the server. Do not keep an account for Optimize.
+
+### Dependency order
+
+PR 4 and PR 5 remove some remaining consumers of `AccountApi`. Delete
+`AccountApi` only after those are gone, or split this PR:
+
+- **PR 3a:** billing, checkout, membership, paid/account UI, pitches, supporters.
+- **PR 3b:** account deletion, account-backed support, community themes,
+  Optimize server auth, after PR 4/PR 5 land.
+
+If PR 3 lands first, `AccountApi` may remain temporarily as an internal detail
+for features still being removed, but no account UI or paid code may remain. The
+final state must contain no GameNative account or monetization code.
 
 ### Exact code changes
 
-1. `app/gamenative/billing/Membership.kt`
-   - Make `isMember()` return `true` unconditionally.
-   - Make `canPitch()` return `false`.
-   - Make `aiTrialOffered()` return `false` and `aiTrialUsed()` return `false`.
-   - Make `planKey()` return `"pro"` so Optimize treats the local plan as unlimited.
-   - `refresh()` can remain but should not be allowed to change the above.
+1. Billing, plans, and checkout
+   - Delete `app/gamenative/billing/Membership.kt` and
+     `app/gamenative/billing/PlayBilling.kt`.
+   - Remove the RevenueCat dependency from `app/build.gradle.kts`; remove the
+     `release-gold` product flavor and the `GOLD` BuildConfig field.
+   - Remove `PlayBilling.init(this)` and `PendingCheckout.init(this)` from
+     `PluviaApp.kt`.
+   - Delete `app/gamenative/api/PendingCheckout.kt` and the
+     `PrefManager.pendingCheckouts` encrypted preference.
+   - Delete `SupportUpgradeDialog.kt` and remove its call sites from
+     `PluviaMain.kt`, `SupportChatScreen.kt`, and `SupportScreen.kt`.
+   - Remove plan/entitlement UI from `SettingsGroupGameNativeAccount.kt`,
+     `SettingsGroupInfo.kt`, `OptimizeCardDialog.kt`, `OptimizeVisuals.kt`,
+     `OptimizeStatus.kt`, `OptimizeDialog.kt`, `MainViewModel.kt`,
+     `PluviaMain.kt`, and `GameOptionsPanel.kt`.
+   - Remove `MainViewModel`'s warm membership pitch (`pendingWarmPitch`,
+     `ShowMembershipPitch`) and every plans-dialog entry point in `PluviaMain`.
+   - Remove `PremiumComponents.kt` if it is only used by paid surfaces.
+   - Remove the Ko-fi/donor surface: `SupportersDialog.kt`,
+     `SupportersApi.kt`, `SupportersUtils.kt`, and the entries in
+     `ProfileDialog.kt` and `SystemMenu.kt`.
 
-2. `app/gamenative/ui/screen/support/SupportUpgradeDialog.kt`
-   - Make `upgradeOffered()` return `false` so the dialog never presents.
-   - Keep the composable for now so call sites still compile; remove in follow-up.
+2. GameNative account and sign-up
+   - Delete `app/gamenative/api/AccountApi.kt`,
+     `app/gamenative/ui/component/dialog/AccountSignInDialog.kt`, and
+     `app/gamenative/ui/screen/settings/SettingsGroupGameNativeAccount.kt`.
+   - Remove `SettingsGroupGameNativeAccount()` from `SettingsScreen.kt`.
+   - Remove `AccountSignInDialog` call sites from `PluviaMain.kt`,
+     `OptimizeDialog.kt`, `SupportScreen.kt`, and `ThemeManagerDialog.kt`.
+   - Remove GameNative account state and tokens from `PrefManager.kt`, including
+     `gameNativeSignedIn`, pending checkouts, plan/trial/tip flags, and account
+     migration code. Keep Steam's own token storage.
+   - Account-backed support goes with the account: remove `SupportScreen.kt`,
+     `SupportChatScreen.kt`, `SupportViewModel.kt`, `SupportApi.kt`,
+     `SupportSession.kt`, reply watchers, report submitters, and the support
+     repository/API layer.
+   - Replace the support entry point with local help/community links only if
+     useful; do not replace it with another account flow.
+   - Remove account-gated community themes. Either make theme browsing anonymous
+     and account-free, or remove `CommunityThemeClient` community browsing and
+     keep bundled/local themes. Do not fall back to `AccountApi`.
+   - Remove `AppOptionMenuType.GetSupport` and `SubmitFeedback` if they lead to
+     the removed account/support screens; local links may stay.
 
-3. `app/gamenative/ui/screen/library/components/GameOptionsPanel.kt`
-   - Remove the `isPremium` treatment for `Optimize`/`AiDebugRun`
-     (AiDebugRun itself is handled in PR 4).
+3. Optimize
+   - Keep the local engine and rules only.
+   - Remove `Membership.isMember()` / `planKey()` checks and plan messages from
+     `OptimizeStatus`, `OptimizeController`, and the Optimize dialogs.
+   - Remove account-dependent `OptimizeApi.nextRung()` / `postOutcome()` calls.
+     If the local engine cannot work without the server, remove the Optimize UI
+     and engine instead of reintroducing an account.
+   - `OptimizeEvents` server posts are removed in PR 5; do not leave a plan or
+     account dependency behind.
 
-4. `app/gamenative/optimize/*`
-   - Keep the Optimize engine.
-   - Where `Membership.isMember()`/`planKey()` is used for entitlement logic,
-     the unconditional values from step 1 should make the ladder treat the user
-     as unlimited.
-   - If the server still returns `entitlement_required`, log it but do not block
-     the user; this is acceptable for a private fork.
+4. Strings, routes, and build cleanup
+   - Remove account, plan, billing, checkout, trial, tip, supporter, and
+     membership strings/settings.
+   - Remove account/support routes and menu items that no longer have a screen.
+   - Remove dead `GOLD`, `premium`, and `membership` flags and build variants.
+   - Keep store-auth strings and flows for Steam/Epic/GOG/Amazon.
 
-5. `app/build.gradle.kts`
-   - Optional: set `GOLD=true` in the default config so the debug build also has
-     the “gold” behaviour.
-   - Leave `release-gold` as-is.
+5. Store accounts (must stay)
+   - Steam, Epic, GOG, and Amazon login code stays.
+   - Steam login is a store login, not a GameNative account. Do not remove
+     `SteamService`, `UserLoginScreen`, or store credential storage.
+   - Do not add a new GameNative account to replace the old one.
 
 ### Tests to add or update
-- Update any `Membership` tests to expect member state.
-- Update `OptimizeStatusTest`/`EntitlementLineTest` if `planKey() == "pro"`
-  changes the expected entitlement line.
-- Add `MembershipAlwaysActiveTest`:
-  - `isMember()` is `true`
-  - `canPitch()` is `false`
-  - `aiTrialOffered()` is `false`
-  - `planKey()` is `"pro"`
+- Delete `app/src/test/java/app/gamenative/optimize/EntitlementLineTest.kt`
+  and any account/plan assertions.
+- Remove `OptimizeServerTest` / `OptimizeServerSamplesTest` if the server path
+  is removed; keep local Optimize tests.
+- Delete or update any test that references `Membership`, `PlayBilling`,
+  `PendingCheckout`, `SupportUpgradeDialog`, `AccountApi`, the GameNative
+  account settings, or supporters.
+- Add a local-only Optimize test if Optimize survives without the account.
+- Add a CI/grep check that the forbidden account/billing/support symbols are
+  gone; this is not a JVM unit test.
 
 ### Verification commands
 ```sh
-./gradlew :app:testModernDebugUnitTest --tests "app.gamenative.billing.MembershipAlwaysActiveTest"
-./gradlew :app:testModernDebugUnitTest --tests "app.gamenative.optimize.*"
-./gradlew :app:assembleModernDebug
+grep -R "AccountApi\|gameNativeSignedIn\|AccountSignInDialog" app/src/main || echo "account clean"
+grep -R "PlayBilling\|RevenueCat\|Membership\|PendingCheckout\|SupportUpgradeDialog" app/src/main || echo "billing clean"
+grep -R "SupportApi\|SupportScreen\|SupportViewModel\|SupportersApi\|SupportersDialog" app/src/main || echo "support clean"
+grep -R "GOLD\|release-gold" app/src/main app/build.gradle.kts || echo "gold clean"
+./gradlew :app:testModernDebugUnitTest
+./gradlew :app:assembleModernDebug :app:assembleLegacyDebug
 ```
 
 ### Manual test
-1. Open a game’s options.
-2. Confirm “Optimize” runs without a membership prompt.
-3. Confirm no upgrade/paywall dialog appears from support or AI flows.
-4. Confirm no billing/checkout entry point is reachable in normal UI.
+1. Fresh install. Confirm there is no GameNative sign-up, sign-in, profile,
+   membership, trial, checkout, or supporters entry point.
+2. Open Settings. Confirm there is no GameNative account or plan section.
+3. Open a game's options. Confirm Optimize works locally, or is absent if it
+   could not be made account-free.
+4. Confirm no paywall, tip, upgrade, or post-game pitch appears.
+5. Confirm Steam/Epic/GOG/Amazon store login still works.
+6. Inspect network traffic. Confirm no account, checkout, support, or
+   entitlement calls are made.
 
 ---
 
@@ -376,20 +457,22 @@ the equivalent of making a new Wine prefix with a specific runtime configuration
 - Use `grep` as a cheap “is it really gone” check, e.g. for PostHog or sponsor symbols.
 
 ### Manual verification checklist
-1. Fresh install → onboarding/login.
-2. Create a new container and confirm `steamType` defaults to `normal`.
-3. Launch a Steam game and confirm the headed Steam client UI appears.
-4. Open game options and confirm no sponsor cards, no AI help item, and Optimize
-   runs without a paywall.
-5. Boot repeatedly and confirm no sponsor cards or sponsor network calls.
-6. Inspect network/logcat and confirm no PostHog/telemetry events.
+1. Fresh install: confirm there is no GameNative sign-up or account prompt.
+2. Confirm Steam/Epic/GOG/Amazon store logins still work.
+3. Open game options and confirm no ads, no AI help item, and no paywall.
+4. Boot repeatedly and confirm no sponsor cards or promotional network calls.
+5. Confirm Optimize runs locally or is absent without an account.
+6. Inspect network/logcat and confirm no account, checkout, support, or
+   PostHog/telemetry events.
 
 ---
 
 ## Suggested order
 
-1. PR 1 (Steam headed default)
-2. PR 2 (sponsors)
-3. PR 3 (paid gating)
-4. PR 4 (AI help)
-5. PR 5 (telemetry)
+1. PR 2 (advertising and promotion)
+2. PR 5 (telemetry; also removes the upload consumers of `AccountApi`)
+3. PR 4 (AI help)
+4. PR 3 (accounts, billing, and paid features; split into 3a/3b if needed)
+
+PR 3a (paid/account UI) can start earlier, but delete `AccountApi` only after
+PR 4 and PR 5 remove its remaining consumers.
