@@ -11,8 +11,6 @@ data class HeroResponse(
     val recommendation: RecommendedGame? = null,
     val featured: FeaturedItem? = null,
     val featuredList: List<FeaturedItem> = emptyList(),
-    val bootAd: BootAdItem? = null,
-    val bootAds: List<BootAdItem> = emptyList(),
 )
 
 @Serializable
@@ -93,7 +91,7 @@ fun FeaturedItem.toRecommendedGame(context: Context): RecommendedGame = Recommen
     releaseDate = null,
     reviewScore = null,
     reviewCount = null,
-    affiliateUrl = actions.firstOrNull()?.url ?: "",
+    storeUrl = actions.firstOrNull()?.url ?: "",
     tags = tags,
     screenshots = screenshots,
     videos = listOfNotNull(videoUrl),

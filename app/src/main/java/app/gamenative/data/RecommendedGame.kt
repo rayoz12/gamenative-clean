@@ -16,7 +16,7 @@ data class RecommendedGame(
     val releaseDate: String? = null,
     val reviewScore: Int? = null,
     val reviewCount: Int? = null,
-    val affiliateUrl: String,
+    val storeUrl: String,
     val priceLabel: String? = null,
     val tags: List<String> = emptyList(),
     val screenshots: List<String> = emptyList(),

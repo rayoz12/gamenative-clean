@@ -16,28 +16,13 @@ import timber.log.Timber
 /**
  * Turns the user's owned/played library into GOG seed games and generates recommendations from
  * GOG's recommendations-api, merged + ranked across seeds with "Because you played X" attribution.
- * The GOG store links are wrapped in the CJ affiliate deep link.
+ * Store links point directly at GOG; there is no affiliate or referral wrapper.
  */
 object GogRecommendationsRepository {
 
     private const val REC_BASE = "https://recommendations-api.gog.com/v1/recommendations"
     private const val CATALOG_BASE = "https://catalog.gog.com/v1/catalog"
     private const val CATALOG_PAGE = 48
-    private const val CJ_CLICK = "https://www.anrdoezrs.net/click-101723120-15554897?url="
-    private const val CJ_SID_MAX = 64
-
-    fun isAffiliateLink(url: String): Boolean = url.startsWith(CJ_CLICK)
-
-    /** CJ sub-ID for a click: placement + rank, plus a per-click token when usage analytics is on. */
-    fun affiliateSubId(source: String, rank: Int, clickId: String?): String =
-        listOfNotNull("gn", source.ifBlank { "unknown" }, "r$rank", clickId)
-            .joinToString("_")
-            .replace(Regex("[^A-Za-z0-9_-]"), "-")
-            .take(CJ_SID_MAX)
-
-    /** Insert the sub-ID into a CJ click link so the sale shows up against it in the commission report. */
-    fun withAffiliateSubId(url: String, sid: String): String =
-        if (isAffiliateLink(url)) url.replaceFirst("?url=", "?sid=${URLEncoder.encode(sid, "UTF-8")}&url=") else url
     private const val FIXED_SEEDS = 12
     private const val ROTATING_SEEDS = 6
     private const val ROTATING_WEIGHT = 6.0
@@ -80,7 +65,7 @@ object GogRecommendationsRepository {
         trailerCache[productId]?.let { return@withContext it.takeIf { url -> url.isNotEmpty() } }
         val url = runCatching { fetchSteamMedia(productId, title)?.videoUrl }.getOrNull()
         trailerCache[productId] = url ?: ""
-        Timber.tag("BootAdTrace").i("trailer %s '%s': %s", productId, title, if (url != null) "yes" else "none")
+        Timber.tag("Recommendations").i("trailer %s '%s': %s", productId, title, if (url != null) "yes" else "none")
         url
     }
 
@@ -200,7 +185,7 @@ object GogRecommendationsRepository {
                 releaseDate = detail?.releaseDate?.substringBefore("T"),
                 reviewScore = rating?.let { Math.round(it.value * 20).toInt() },
                 reviewCount = rating?.count,
-                affiliateUrl = card.affiliateUrl,
+                storeUrl = card.storeUrl,
                 priceLabel = card.priceLabel,
                 tags = tags,
                 screenshots = screenshots,
@@ -390,7 +375,6 @@ object GogRecommendationsRepository {
                 capsuleImage = d.imageUrl.ifBlank { d.imageHorizontalUrl },
                 heroImage = d.imageHorizontalUrl.ifBlank { d.imageUrl },
                 storeUrl = d.storeUrl,
-                affiliateUrl = CJ_CLICK + URLEncoder.encode(d.storeUrl, "UTF-8"),
                 priceLabel = priceLabel,
                 basePriceLabel = basePriceLabel,
                 discountLabel = discountLabel,
