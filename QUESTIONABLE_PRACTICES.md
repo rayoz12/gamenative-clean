@@ -1,0 +1,164 @@
+# Questionable practices in upstream GameNative
+
+Status: inventory for the `clean` fork. This is not a legal finding; it is a list of
+behaviors that conflict with this fork's privacy and no-monetization principles.
+
+`master` tracks upstream. `clean` is the fork integration branch. Status below refers
+to work targeting `clean`.
+
+## Short version
+
+The main patterns to remove are:
+
+- Boot-screen sponsor ads, ad quizzes, ad videos, and ad impression/dwell tracking.
+- Affiliate-wrapped store links, CJ referral IDs, click IDs, and campaign attribution.
+- Hidden WebView wishlist automation that injects the user's Steam login token and UTM
+  parameters into Steam's store.
+- Server-driven sponsored "featured" campaigns, paid CTAs, and impression/click tracking.
+- PostHog analytics, device/GPU/power super-properties, conversion tracking, and
+  analytics that still fire when the usage-analytics switch is off.
+- Automatic uploads of FEX code maps/pages and shader caches, including device and
+  game metadata.
+- GameNative accounts, membership plans, trials, Play Billing/RevenueCat checkout,
+  pending checkout polling, donor/supporter surfaces, and post-game money pitches.
+- AI help, AI trials, AI support suggestions, and AI debug/report uploads.
+- Account-gated community themes and account-backed support.
+
+## 1. Advertising and sponsored placements
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| Sponsor boot cards | `data/BootAd.kt`, `ui/components/BootingSplash.kt`, `ui/model/MainViewModel.kt` | Server-driven sponsor cards render over the boot splash. `bootScreenAdsEnabled` defaults to **true**. Campaigns have daily caps, show rates, weights, video prefetch, quizzes, and dwell/impression reporting. | PR #2 removes. |
+| House recommendation card | `BootAd.kt` (`recommendationCard`, `pickBootCard`) | When no sponsor is eligible, a GOG recommendation card can render on the boot splash. | PR #2 removes. |
+| Ad videos and prefetch | `BootAdRepository.prefetchVideos` | Downloads advertiser video files to the app cache and rotates campaign art. | PR #2 removes. |
+| Gamified ad quizzes | `BootAdItem.questions`, `BootQuizCard` | Sponsor quiz cards with advertiser copy and CTA links. | PR #2 removes. |
+| Sponsored "featured" campaigns | `data/Featured.kt`, `data/RecommendationRepository.kt`, `ui/screen/library/RecommendedTabPane.kt` | Server-driven campaigns with `campaignId`, actions, start/end windows, build flavors, and CTA types. Rendered as the first Discover items and sometimes the library hero. | PR #2 stops rendering them and removes tracking; model cleanup remains. |
+| Featured CTA clicks | `ui/screen/library/FeaturedCtaButton.kt` | "Wishlist", "Get demo", "Buy", "Pre-order", etc. The code explicitly treats plain-link CTAs as **billable clicks** and records conversions even when usage analytics is off. | PR #2 removes affiliate/tracking; campaign model cleanup remains. |
+| Boot ad defaults | `PrefManager.bootScreenAdsEnabled` | Ads are opt-out, not opt-in. | PR #2 removes. |
+
+No third-party AdMob/AppLovin SDK was found. The advertising is first-party, delivered by
+the GameNative API.
+
+## 2. Affiliate links and referral monetization
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| CJ affiliate wrapper | `data/gog/GogRecommendationsRepository.kt` | Store URLs are wrapped in `https://www.anrdoezrs.net/click-101723120-15554897?url=...`. | PR #2 removes. |
+| Affiliate sub-IDs | `GogRecommendationsRepository.affiliateSubId` / `withAffiliateSubId` | Encodes source, rank, and a per-click token into CJ `sid` parameters for commission attribution. | PR #2 removes. |
+| Affiliate URL in models | `GogRecCard.affiliateUrl`, `RecommendedGame.affiliateUrl` | Carries the wrapped URL through the recommendation UI. | PR #2 replaces with direct `storeUrl`. |
+| Affiliate click IDs | `ConversionTracker.newClickId` | Generates a random token appended to outbound links so a sale can be tied back to a click. | PR #2 removes. |
+| Campaign attribution storage | `ConversionTracker.rememberCampaignClick` | Stores the last campaign click for 14 days and attaches `campaign_id`/`campaign_source` to later install and launch events. | PR #2 removes. |
+| Billable click conversions | `ConversionTracker.featuredConversion` | Sends `featured_conversion` events; uses `capture()` which still posts when usage analytics is off, with a random distinct ID. | PR #2 removes. |
+
+## 3. UTM attribution and Steam wishlist automation
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| Hidden WebView wishlist automation | `service/WishlistWebViewAdder.kt` | Creates a 1x1 transparent WebView, spoofs a desktop browser user agent, blocks images/CSS/fonts/video, injects `steamLoginSecure` with the user's Steam access token, waits for Akamai bot-manager cookies, then runs an in-page wishlist add. | PR #2 deletes. |
+| UTM wishlist add | `service/SteamWishlistService.addToWishlistAttributed` | Alternative bare-HTTP path sends the Steam login cookie and a `utm_source=gamenative&utm_medium=app&utm_campaign=<campaignId>` URL. | PR #2 deletes. |
+| Steam token in cookies | `WishlistWebViewAdder` / `SteamWishlistService` | Reuses the user's Steam access token in a `steamLoginSecure` cookie and writes it for `.steampowered.com`. | PR #2 deletes. |
+| UTM attribution visit | `WishlistWebViewAdder` | The whole point is to make Valve count a tracked visit so the wishlist action attributes to the campaign. | PR #2 deletes. |
+
+This is the most sensitive item in the list: it combines hidden UI, browser
+fingerprint spoofing, bot-manager bypass, credential injection, and marketing
+attribution.
+
+## 4. Analytics, profiling, and tracking
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| PostHog initialization | `PluviaApp.kt` | Initializes PostHog with `PersonProfiles.ALWAYS` and device/GPU/power super-properties. | PR #5 planned. |
+| Usage analytics default | `PrefManager.usageAnalyticsEnabled` | Defaults to **true**. | PR #5 planned. |
+| Conversion tracking | `utils/ConversionTracker.kt` | Boot-ad impressions/dwell, featured clicks/conversions, campaign attribution. `capture()` still sends events with a random ID when analytics is off. | PR #2 removes ad/affiliate parts; PR #5 removes the rest. |
+| Login analytics | `ui/model/UserLoginViewModel.kt` | Sends `login_success`/`login_failed` with method and failure reason. | PR #5 planned. |
+| Game launch/install analytics | `ui/PluviaMain.kt`, `SteamAppScreen.kt` | Sends game launch/install events, including campaign attribution. | PR #2 removes attribution; PR #5 removes events. |
+| Recommendation impressions | `RecommendedTabPane.kt`, `LibraryDetailPane.kt` | Sends featured/recommendation impression and opened events. | PR #2 removes featured tracking; PR #5 removes the rest. |
+| Boot ad impressions | `ConversionTracker.BootAdView`, `MainViewModel` | Tracks card render, dwell, video, quiz, and opt-out. | PR #2 removes. |
+| Shader upload analytics | `shadercache/FossilizeManager.kt` | Sends `shader_cache_uploaded` when analytics is on. | PR #5 planned. |
+| HTML5 telemetry | `html5/host/Html5SessionTelemetry.kt` | Sends `game_exited` and runtime-switch events; some fields follow the analytics setting. | PR #5 planned. |
+| Device/GPU/power properties | `utils/SessionReport.kt` (`DeviceInfo`) | Registers model, GPU, power, and other device properties with PostHog. | PR #5 planned. |
+| Optimize server events | `optimize/OptimizeEvents.kt`, `OptimizeController.kt` | Batches game/profile/card events and a device block (`model`, `soc_model`, `gpu_name`, `device_id_hash`) to `/api/optimize/events`. | PR #5 planned. |
+
+## 5. Automatic uploads and data sharing
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| FEX code map upload | `utils/FexCodeMaps.kt`, `api/CodeMapApi.kt` | After a session, uploads translated code maps to `/api/code-maps`. Metadata includes store, game ID/name, FEX version, device model/manufacturer, SoC, GPU, Android version, app version, session length, and FEX options. `fexCodeMapUploadEnabled` defaults to **true**. | PR #5 planned. |
+| FEX code page upload | `utils/FexCodePages.kt`, `api/CodePageApi.kt` | Uploads pages/blocks for game images and the game's program-file list. | PR #5 planned. |
+| Shader cache upload | `shadercache/FossilizeManager.kt` | Uploads recorded `.foz` shader databases through signed URLs. Metadata includes app version, GPU, driver, and display server. Runs after a session. | PR #5 planned; decide whether sharing is worth keeping. |
+| Support/AI report upload | `api/DebugReportApi.kt`, `ui/screen/support/SupportReportSubmitter.kt` | Uploads logs, logcat, performance files, and report text to `relay.gamenative.app` for support/AI help. | PR #3/PR #4 planned. |
+| GOG recommendation seeds | `data/gog/GogSeedCollector.kt`, `GogRecommendationsRepository.kt` | Sends owned/played game IDs/titles to GOG's recommendations API, optionally with a GOG `user_id`, to build recommendations. | PR #2 removes affiliate; data-sharing decision still needed. |
+| Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
+| Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 planned. |
+
+## 6. Accounts, money, and dark patterns
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| GameNative account | `api/AccountApi.kt`, `ui/component/dialog/AccountSignInDialog.kt`, `SettingsGroupGameNativeAccount.kt` | Device/QR sign-in, account profile, Discord link, plan management. | PR #3 planned. |
+| Membership plans | `billing/Membership.kt`, `PlayBilling.kt` | Paid tiers (`basic`/`pro`/`patron`), `GOLD` build flavor, Play Billing and RevenueCat. | PR #3 planned. |
+| Checkout and pending checkout | `api/PendingCheckout.kt`, `SupportUpgradeDialog.kt` | Creates guest/account checkout codes, polls them after the dialog closes, and persists them across restarts. | PR #3 planned. |
+| Support paywall/fair use | `ui/screen/support/SupportUpgradeDialog.kt` | Upgrade dialog for membership and support fair-use limits. | PR #3 planned. |
+| Donor/supporter surfaces | `SupportersDialog.kt`, `SupportersApi.kt`, `SupportersUtils.kt`, `ProfileDialog.kt`, `SystemMenu.kt` | Ko-fi supporter list and "Become a member" entry points. | PR #3 planned. |
+| Post-game pitches | `MainViewModel.onGameFeedbackResolved`, `PluviaMain` | Low ratings trigger an AI-debug offer; five-star/long sessions trigger a membership pitch. Cooldowns and "warm pitch" logic. | PR #3/PR #4 planned. |
+| Account-gated themes | `ThemeManagerDialog.kt` | Community theme browsing requires a GameNative account. | PR #3 planned. |
+| AI trial | `Membership.aiTrialOffered` / `aiTrialUsed`, `DebugPreRunDialog` | Free AI-help game tied to account/membership state. | PR #4 planned. |
+
+## 7. AI help and support
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| AI debug option/offers | `ui/enums/AppOptionMenuType.kt`, `BaseAppScreen.kt`, `MainViewModel.kt`, `GameOptionsPanel.kt` | Adds "AI debug run" to game options and offers it after short/failed sessions or low feedback. | PR #4 planned. |
+| AI support suggestions | `api/SupportSuggestion.kt`, `ui/screen/support/SupportSuggestion*` | Applies AI-suggested config changes and components. | PR #4 planned. |
+| AI pre-run/report dialogs | `ui/component/dialog/DebugPreRunDialog.kt`, `DebugReportDialog.kt`, `DebugReportUtils.kt` | Collects a debug run and uploads logs/report data for AI/support analysis. | PR #4 planned. |
+| AI analytics | `PluviaMain.trackAiDebug`, `trackAiDebugOffer` | Sends AI offer/debug events to PostHog. | PR #5 planned. |
+
+## 8. Credential and device-attestation concerns
+
+| Practice | Where | What happens | Status |
+|---|---|---|---|
+| Steam token in WebView | `WishlistWebViewAdder.kt` | Injects the Steam access token as a `.steampowered.com` cookie in a hidden WebView. | PR #2 deletes. |
+| Steam token in HTTP cookie | `SteamWishlistService.webAttributedAdd` | Sends the Steam access token in a Cookie header for wishlist attribution. | PR #2 deletes. |
+| Steam refresh token in prefix | `utils/SteamTokenLogin.kt` | Writes a Steam-compatible refresh-token copy into `config.vdf`/`local.vdf` for the headed Steam client. | Keep for headed Steam, but treat as sensitive. |
+| Steam host token seal | `utils/SteamHostAuth.kt` | Obfuscates the refresh token with an FNV-based stream key for the headless host, not real encryption. | Review; local-only but weak. |
+| Device attestation | `PlayIntegrity.warmUp`, `PrefManager.keyAttestationAvailable` | Device/app integrity checks used by the GameNative account/backend. | Needs review; keep only if required for store/account safety, never analytics. |
+
+## 9. Other manipulative or nagging behavior
+
+- `RecommendationDisclosure` uses a frosted pre-consent teaser, stored dismissal day, and
+  scheduled re-showing. This is a consent gate, but the "teaser" presentation is
+  engagement-driven.
+- `RecommendationRepository`/`LibraryViewModel` show a hero recommendation on the library
+  screen and a Discover tab. `showRecommendations` defaults to **true**.
+- `SupportUpgradeDialog` combines support fair-use caps with paid-plan upsell.
+- `BootAd` campaigns use advertiser-written quiz copy such as "Faster than 81% of players"
+  and store CTAs. This is gamified advertising.
+- `PendingCheckout` keeps polling checkout codes after the dialog closes and across app
+  restarts. It is framed as not losing a payment, but it also keeps a payment funnel alive
+  in the background.
+- `ConversionTracker.capture()` still sends events when the analytics switch is **off**
+  (with a random distinct ID and `$process_person_profile=false`). That makes the switch
+  an opt-out of identity, not an opt-out of network telemetry.
+
+## 10. Keep / not inherently questionable
+
+These should not be removed just because they look similar:
+
+- Steam, Epic, GOG, and Amazon store logins. These are the user's own storefront
+  accounts, not GameNative accounts.
+- Local diagnostics, crash logs, and user-initiated export.
+- Local run metrics and performance data used by Optimize on-device, provided they are
+  not uploaded automatically.
+- Store downloads, updates, cloud saves, and ownership checks.
+- Steam DRM/ownership checks. This fork is not a piracy tool and does not bypass
+  ownership or store terms.
+
+## Status summary
+
+| Area | PR |
+|---|---|
+| Boot ads, affiliate links, UTM wishlist attribution, campaign tracking | PR #2 |
+| GameNative accounts, billing, checkout, supporters, paid support | PR #3 |
+| AI help/trial/support suggestions | PR #4 |
+| PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 |
+| GOG seed data sharing, shader sharing, device attestation | Needs an explicit decision |
