@@ -558,18 +558,6 @@ abstract class BaseAppScreen {
     }
 
     @Composable
-    protected open fun getAiDebugRunOption(
-        context: Context,
-        libraryItem: LibraryItem,
-        onAiDebugRun: () -> Unit,
-    ): AppMenuOption? {
-        return AppMenuOption(
-            AppOptionMenuType.AiDebugRun,
-            onClick = { onAiDebugRun() },
-        )
-    }
-
-    @Composable
     protected open fun getShareDiagnosticsOption(
         context: Context,
         libraryItem: LibraryItem,
@@ -1380,7 +1368,6 @@ abstract class BaseAppScreen {
         onClickPlay: (Boolean) -> Unit,
         onTestGraphics: () -> Unit,
         onPlayWithDiagnostics: () -> Unit,
-        onAiDebugRun: () -> Unit,
         exportFrontendLauncher: ActivityResultLauncher<String>,
         onOpenStorePage: (() -> Unit)?,
     ): List<AppMenuOption> {
@@ -1395,7 +1382,6 @@ abstract class BaseAppScreen {
             getRunContainerOption(context, libraryItem, onClickPlay)?.let { menuOptions.add(it) }
             getTestGraphicsOption(context, libraryItem, onTestGraphics)?.let { menuOptions.add(it) }
             getPlayWithDiagnosticsOption(context, libraryItem, onPlayWithDiagnostics)?.let { menuOptions.add(it) }
-            getAiDebugRunOption(context, libraryItem, onAiDebugRun)?.let { menuOptions.add(it) }
             getShareDiagnosticsOption(context, libraryItem)?.let { menuOptions.add(it) }
             getExportRunMetricsOption(context, libraryItem)?.let { menuOptions.add(it) }
             getResetContainerOption(context, libraryItem)?.let { menuOptions.add(it) }
@@ -1468,7 +1454,6 @@ abstract class BaseAppScreen {
         onClickPlay: (Boolean) -> Unit,
         onTestGraphics: () -> Unit,
         onPlayWithDiagnostics: () -> Unit,
-        onAiDebugRun: () -> Unit,
         onBack: () -> Unit,
     ) {
         val context = LocalContext.current
@@ -2010,7 +1995,6 @@ abstract class BaseAppScreen {
             onClickPlay,
             onTestGraphics,
             onPlayWithDiagnostics,
-            onAiDebugRun,
             exportFrontendLauncher,
             onOpenStorePage,
         )

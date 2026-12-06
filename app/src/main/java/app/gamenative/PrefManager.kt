@@ -1631,13 +1631,6 @@ object PrefManager {
             setPref(FILE_DETECTION_RULES_FETCHED_AT, value)
         }
 
-    private val HIDE_AI_FEATURES = booleanPreferencesKey("hide_ai_features")
-    var hideAiFeatures: Boolean
-        get() = getPref(HIDE_AI_FEATURES, false)
-        set(value) {
-            setPref(HIDE_AI_FEATURES, value)
-        }
-
     // Show game recommendations in library
     private val SHOW_RECOMMENDATIONS = booleanPreferencesKey("show_recommendations")
     var showRecommendations: Boolean

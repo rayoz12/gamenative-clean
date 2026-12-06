@@ -37,7 +37,9 @@ import java.util.concurrent.TimeUnit
 
 object SupportApi {
 
-    const val BASE_URL = "${DebugReportApi.RELAY_BASE_URL}/api/app"
+    const val RELAY_BASE_URL = "https://relay.gamenative.app"
+    const val OAUTH_START_URL = "$RELAY_BASE_URL/oauth/start"
+    const val BASE_URL = "$RELAY_BASE_URL/api/app"
     private const val RELAY_TOKEN_HEADER = "x-gn-relay-token"
     private const val LINK_NONCE_HEADER = "x-gn-link-nonce"
     const val TEXT_MAX = 1800
@@ -162,7 +164,6 @@ object SupportApi {
         val isReport: Boolean,
         val attachments: List<Attachment>,
         val notice: Notice?,
-        val suggestion: SupportSuggestion? = null,
         val filesRequest: SupportFilesRequest? = null,
         val patch: SupportPatch? = null,
         val component: SupportComponent? = null,
@@ -337,11 +338,6 @@ object SupportApi {
             isReport = json.optBoolean("report", false),
             attachments = attachments,
             notice = json.optJSONObject("notice")?.let { parseNotice(it) },
-            suggestion = if (kind == KIND_AGENT) {
-                runCatching { SupportSuggestion.parse(json.optJSONObject("suggestion")) }.getOrNull()
-            } else {
-                null
-            },
             filesRequest = if (kind == KIND_AGENT) {
                 runCatching { SupportFilesRequest.parse(cardJson(json, "files_request")) }.getOrNull()
             } else {
@@ -737,7 +733,7 @@ object SupportApi {
         }
         try {
             destination.parentFile?.mkdirs()
-            val code = AccountApi.sendAuthorized({ it.url(DebugReportApi.RELAY_BASE_URL + path).get() }) { response ->
+            val code = AccountApi.sendAuthorized({ it.url(RELAY_BASE_URL + path).get() }) { response ->
                 if (response.isSuccessful) {
                     response.body.byteStream().use { input ->
                         destination.outputStream().use { output -> input.copyTo(output) }

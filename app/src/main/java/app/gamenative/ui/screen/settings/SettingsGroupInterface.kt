@@ -453,18 +453,6 @@ fun SettingsGroupInterface(
             },
         )
 
-        var hideAiFeatures by rememberSaveable { mutableStateOf(PrefManager.hideAiFeatures) }
-        SettingsSwitch(
-            colors = settingsTileColorsAlt(),
-            title = { Text(text = stringResource(R.string.settings_hide_ai_title)) },
-            subtitle = { Text(text = stringResource(R.string.settings_hide_ai_subtitle)) },
-            state = hideAiFeatures,
-            onCheckedChange = {
-                hideAiFeatures = it
-                PrefManager.hideAiFeatures = it
-            },
-        )
-
         var verboseBootProgress by rememberSaveable { mutableStateOf(PrefManager.verboseBootProgress) }
         SettingsSwitch(
             colors = settingsTileColorsAlt(),

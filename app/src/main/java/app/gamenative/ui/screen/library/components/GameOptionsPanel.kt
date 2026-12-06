@@ -56,7 +56,6 @@ import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Star
@@ -284,7 +283,7 @@ private fun OptionItem(
     )
 
     val icon = getIconForOption(option.optionType)
-    val isPremium = option.optionType == AppOptionMenuType.Optimize || option.optionType == AppOptionMenuType.AiDebugRun
+    val isPremium = option.optionType == AppOptionMenuType.Optimize
     val isDestructive = option.optionType == AppOptionMenuType.Uninstall ||
         option.optionType == AppOptionMenuType.ResetToDefaults ||
         option.optionType == AppOptionMenuType.ResetDrm
@@ -396,7 +395,6 @@ private fun getIconForOption(type: AppOptionMenuType): ImageVector {
         AppOptionMenuType.PlayWithDiagnostics -> Icons.Default.BugReport
         AppOptionMenuType.ShareDiagnostics -> Icons.Default.Share
         AppOptionMenuType.ExportRunMetrics -> Icons.Default.Share
-        AppOptionMenuType.AiDebugRun -> Icons.Default.SmartToy
         AppOptionMenuType.ImportConfig -> Icons.Default.ArrowDownward
         AppOptionMenuType.ExportConfig -> Icons.Default.ArrowUpward
         AppOptionMenuType.ImportSaves -> Icons.Default.ArrowDownward
@@ -427,7 +425,6 @@ private fun groupOptions(options: List<AppMenuOption>): Map<OptionCategory, List
             AppOptionMenuType.Optimize,
             AppOptionMenuType.EditContainer,
             AppOptionMenuType.RunContainer,
-            AppOptionMenuType.AiDebugRun,
             AppOptionMenuType.CreateShortcut,
             AppOptionMenuType.ExportFrontend,
             AppOptionMenuType.CopyLaunchLink,
@@ -482,11 +479,10 @@ private fun groupOptions(options: List<AppMenuOption>): Map<OptionCategory, List
         }
     }
 
-    // Optimize sits directly above Get AI help, or first when that is not offered.
+    // Optimize is the first quick action.
     quickActions.firstOrNull { it.optionType == AppOptionMenuType.Optimize }?.let { optimize ->
         quickActions.remove(optimize)
-        val aiHelp = quickActions.indexOfFirst { it.optionType == AppOptionMenuType.AiDebugRun }
-        quickActions.add(aiHelp.coerceAtLeast(0), optimize)
+        quickActions.add(0, optimize)
     }
 
     return linkedMapOf(

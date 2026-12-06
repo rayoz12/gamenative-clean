@@ -81,8 +81,6 @@ class MainViewModel @Inject constructor(
         private const val KEY_CURRENT_SCREEN_ROUTE = "current_screen_route"
         private const val MIN_WARM_PITCH_SESSION_MS = 7 * 60 * 1000L
         private const val WARM_PITCH_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000L
-        private const val SHORT_SESSION_MS = 90 * 1000L
-        private const val AI_DEBUG_OFFER_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000L
         private const val BOOT_GAME_SEEN_GRACE_MS = 15_000L
         private const val LOW_RATING_MAX = 3
         private val FAILURE_TAGS = setOf("does_not_open", "no_graphics", "directx_error")
@@ -93,7 +91,6 @@ class MainViewModel @Inject constructor(
 
     private var gameSessionStartTime = 0L
     private var bootAwaitingGameWindow = false
-    private var gameWindowSeen = false
     private var pendingWarmPitch: Pair<String, Boolean>? = null
 
     private fun warmPitchAllowed(): Boolean {
@@ -101,13 +98,10 @@ class MainViewModel @Inject constructor(
         return System.currentTimeMillis() - PrefManager.lastWarmPitchTime >= WARM_PITCH_COOLDOWN_MS
     }
 
-    fun onGameFeedbackResolved(context: Context, rating: Int?, tags: Set<String> = emptySet()) {
+    fun onGameFeedbackResolved(rating: Int?, tags: Set<String> = emptySet()) {
         val (appId, sessionLongEnough) = pendingWarmPitch ?: return
         pendingWarmPitch = null
-        if (rating != null && (rating <= LOW_RATING_MAX || tags.any { it in FAILURE_TAGS })) {
-            viewModelScope.launch { offerAiDebugRun(context, appId, "low_rating") }
-            return
-        }
+        if (rating != null && (rating <= LOW_RATING_MAX || tags.any { it in FAILURE_TAGS })) return
         val trigger = when {
             rating == 5 -> "five_star"
             rating == null && sessionLongEnough -> "long_session"
@@ -129,8 +123,7 @@ class MainViewModel @Inject constructor(
         data object ShowDiscordSupportDialog : MainUiEvent()
         data class ShowGameFeedbackDialog(val appId: String) : MainUiEvent()
         data class ShowMembershipPitch(val appId: String, val trigger: String) : MainUiEvent()
-        data class ShowDebugReportDialog(val appId: String) : MainUiEvent()
-        data class ShowAiDebugOffer(val appId: String, val trigger: String) : MainUiEvent()
+        data class DebugRunReportReady(val appId: String) : MainUiEvent()
         data class UbisoftExit(val appId: String, val outcome: app.gamenative.service.ubisoft.UbisoftExitOutcome) : MainUiEvent()
         data object ServiceReady : MainUiEvent()
     }
@@ -286,12 +279,9 @@ class MainViewModel @Inject constructor(
     /**
      * The gamescope counterpart of [onWindowMapped]'s application-window check: the game maps its
      * window on gamescope's Xwayland, which this X server never sees, so the daemon's published
-     * frames stand in for the map (see [GameNativeDrm.GAME_CONTENT_FRAMES]). Without this every
-     * gamescope quit looked like "no window" to [maybeOfferAiDebugRun] and to game_exited.
+     * frames stand in for the map (see [GameNativeDrm.GAME_CONTENT_FRAMES]).
      */
     private val onGamescopeGameContent: (AndroidEvent.GamescopeGameContent) -> Unit = {
-        if (!gameWindowSeen) Timber.i("gamescope session published game content; counting the game window as seen")
-        gameWindowSeen = true
         announceGamescopeGameToSteam()
     }
 
@@ -336,16 +326,6 @@ class MainViewModel @Inject constructor(
                 currentScreen = restoredScreen,
                 connectionState = initialConnectionState,
             )
-        }
-
-        // A debug run the previous process never finished: offer its recovered report once.
-        viewModelScope.launch {
-            DebugReportUtils.recovery?.let { recovered ->
-                recovered.await()
-                if (DebugReportUtils.recovery === recovered) DebugReportUtils.recovery = null
-            }
-            withContext(Dispatchers.IO) { DebugReportUtils.takePendingOffer(appContext) }
-                ?.let { _uiEvent.send(MainUiEvent.ShowDebugReportDialog(it)) }
         }
 
         // Register event handlers
@@ -587,7 +567,6 @@ class MainViewModel @Inject constructor(
 
     fun launchAppWithArgs(context: Context, appId: String, execArgs: String?) {
         gameSessionStartTime = System.currentTimeMillis()
-        gameWindowSeen = false
         gamePlayedThisSession = true
         PrefManager.hasAttemptedGameLaunch = true
         // Show booting splash before launching the app
@@ -736,7 +715,7 @@ class MainViewModel @Inject constructor(
                     pendingDebugReports[appId] = viewModelScope.async {
                         DebugReportUtils.createPendingReport(context, appId)
                     }
-                    _uiEvent.send(MainUiEvent.ShowDebugReportDialog(appId))
+                    _uiEvent.send(MainUiEvent.DebugRunReportReady(appId))
                 }
 
                 handleExitCloudSync(context, appId, gameId)
@@ -785,11 +764,6 @@ class MainViewModel @Inject constructor(
                     }
                 }
 
-                val aiOfferRequested = maybeOfferAiDebugRun(context, appId, sessionLengthMs)
-                if (aiOfferRequested) {
-                    return@launch
-                }
-
                 var feedbackRequested = false
                 try {
                     // Show feedback for all stores except custom games.
@@ -834,36 +808,6 @@ class MainViewModel @Inject constructor(
             // backstop: a launch cancelled before it runs, or one that throws before the sync, must not
             // leave the delete waiting forever.
             closeSync.complete()
-        }
-    }
-
-    private suspend fun maybeOfferAiDebugRun(context: Context, appId: String, sessionLengthMs: Long): Boolean {
-        val trigger = when {
-            !gameWindowSeen -> "no_window"
-            sessionLengthMs in 1 until SHORT_SESSION_MS -> "short_session"
-            else -> return false
-        }
-        // html5 never maps an X window, so without this the "no_window" offer would fire after every
-        // html5 session.
-        if (withContext(Dispatchers.IO) { app.gamenative.html5.host.Html5Routing.isHtml5App(context, appId) }) return false
-        return offerAiDebugRun(context, appId, trigger)
-    }
-
-    private suspend fun offerAiDebugRun(context: Context, appId: String, trigger: String): Boolean {
-        if (PrefManager.hideAiFeatures) return false
-        return try {
-            val container = ContainerUtils.getContainer(context, appId)
-            val now = System.currentTimeMillis()
-            val lastShownForGame = container.getExtra("ai_debug_offer_last_shown", "0").toLongOrNull() ?: 0L
-            if (now - lastShownForGame < AI_DEBUG_OFFER_INTERVAL_MS) return false
-
-            container.putExtra("ai_debug_offer_last_shown", now.toString())
-            container.saveData()
-            _uiEvent.send(MainUiEvent.ShowAiDebugOffer(appId, trigger))
-            true
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to evaluate AI debug offer for $appId")
-            false
         }
     }
 
@@ -1034,9 +978,6 @@ class MainViewModel @Inject constructor(
             // Hide the booting splash when a window is mapped. While a boot card is showing,
             // explorer's desktop window maps long before the game renders, so it must not
             // end it; with no card (or outside boot) any window map hides it as before.
-            if (window.isApplicationWindow() && !WineProcessSnapshotHelper.isSystemProcessName(window.className)) {
-                gameWindowSeen = true
-            }
             val windowClass = window.className.trim().lowercase()
             if (PreInstallSteps.keepsBootSplash()) {
                 Timber.tag("BootSplashTrace").i("ignoring window map during a pre-install step: %s", window.className)

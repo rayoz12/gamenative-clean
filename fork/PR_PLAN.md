@@ -294,6 +294,20 @@ grep -R "GOLD\|release-gold" app/src/main app/build.gradle.kts || echo "gold cle
 
 ## PR 4 — Remove AI help
 
+> **Status: implemented on `pr-4-remove-ai-help`.**
+>
+> Decisions taken during implementation:
+>
+> - `SupportSuggestionApplier` stays because Optimize's applier/reverter use its
+>   edit pipeline. The AI suggestion parser, suggestion card, and snapshot/apply
+>   entry points were removed.
+> - Account-backed support stays for PR 3, including `SupportApi` report upload
+>   and the support chat's debug-run follow-up. The direct AI debug-report relay
+>   (`DebugReportApi`) and its dialogs are gone.
+> - `DebugReportUtils` keeps the local report builder used by support runs and
+>   HTML5 debug runs. Interrupted-run recovery and the startup AI offer were
+>   removed.
+
 ### Scope
 Remove the AI debug run option and automatic offers. This PR also removes the
 “hide AI features” setting, because AI features no longer exist.
@@ -468,7 +482,7 @@ the equivalent of making a new Wine prefix with a specific runtime configuration
 
 1. PR 2 (advertising and promotion) — merged
 2. PR 5 (telemetry and automatic uploads) — implemented, pending merge
-3. PR 4 (AI help)
+3. PR 4 (AI help) — implemented on `pr-4-remove-ai-help`, pending merge
 4. PR 3 (accounts, billing, and paid features; split into 3a/3b if needed)
 
 PR 3a (paid/account UI) can start earlier, but delete `AccountApi` only after
