@@ -161,7 +161,7 @@ toggles and dead UI.
 
 ## PR 3 — Remove GameNative accounts, billing, and paid features
 
-> **Status: implemented on `pr-3-remove-accounts`, pending merge.**
+> **Status: implemented on `pr-3-remove-accounts` (GitHub PR #6), pending merge.**
 >
 > Decisions taken during implementation:
 >
@@ -499,7 +499,7 @@ the equivalent of making a new Wine prefix with a specific runtime configuration
 1. PR 2 (advertising and promotion) — merged
 2. PR 5 (telemetry and automatic uploads) — implemented, pending merge
 3. PR 4 (AI help) — implemented on `pr-4-remove-ai-help` (GitHub PR #5), pending merge
-4. PR 3 (accounts, billing, and paid features) — implemented on `pr-3-remove-accounts`, pending merge
+4. PR 3 (accounts, billing, and paid features) — implemented on `pr-3-remove-accounts` (GitHub PR #6), pending merge
 
 PR 5 removed the Optimize event upload. PR 3 removed the remaining
 account-backed `next-rung`/`outcome` calls and the Optimize UI entirely.

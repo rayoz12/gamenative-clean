@@ -28,7 +28,7 @@ Current refs:
 master                   41de9fdb  (upstream)
 clean                    8c585eca  (plan PR 5 merged via GitHub PR #4)
 pr-4-remove-ai-help      5cbe9c94  (plan PR 4, GitHub PR #5, pending merge)
-pr-3-remove-accounts      c7b0624c  (plan PR 3, pending merge)
+pr-3-remove-accounts      c7b0624c  (plan PR 3, GitHub PR #6, pending merge)
 pr-5-remove-telemetry    f7b4c65b  (merged, kept for history)
 pr-2-remove-ads          aad08d23  (merged)
 ```
@@ -45,7 +45,7 @@ pr-2-remove-ads          aad08d23  (merged)
 - **Plan PR 4** — AI help — **implemented** on `pr-4-remove-ai-help` as
   `5cbe9c94` (GitHub PR #5), pending merge into `clean`.
 - **Plan PR 3** — accounts, billing, and paid features — **implemented** on
-  `pr-3-remove-accounts`, pending merge into `clean`.
+  `pr-3-remove-accounts` as `c7b0624c` (GitHub PR #6), pending merge into `clean`.
 - **Next: maintenance and the remaining open decisions in
   `QUESTIONABLE_PRACTICES.md`.**
 
