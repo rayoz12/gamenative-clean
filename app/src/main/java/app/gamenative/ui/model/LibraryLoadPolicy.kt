@@ -10,34 +10,26 @@ internal object LibraryLoadPolicy {
     fun showLoading(shownItemCount: Int): Boolean = shownItemCount == 0
 
     /**
-     * The hero slot's content. Once this session's fetch resolved, its pick decides (a featured
-     * campaign over a recommendation, or nothing). Until then the slot as last shown stands in,
-     * so the card is there with the first list and is replaced in place, not inserted later.
+     * The hero slot's content. Once this session's fetch resolved, its pick decides. Until then
+     * the slot as last shown stands in, so the card is there with the first list and is replaced
+     * in place, not inserted later.
      */
-    fun <F : Any, R : Any> heroSlot(
+    fun <R : Any> heroSlot(
         freshResolved: Boolean,
-        freshFeatured: F?,
         freshRecommendation: R?,
-        cachedFeatured: F?,
         cachedRecommendation: R?,
-    ): Pair<F?, R?> = when {
-        freshResolved -> freshFeatured to (if (freshFeatured != null) null else freshRecommendation)
-        cachedFeatured != null -> cachedFeatured to null
-        else -> null to cachedRecommendation
-    }
+    ): R? = if (freshResolved) freshRecommendation else cachedRecommendation
 
     /**
-     * The frosted pre-consent teaser day rule: never over a featured slot, only before consent,
-     * every day until the first "Not now", then that day and one day in three.
+     * The frosted pre-consent teaser day rule: only before consent, every day until the first
+     * "Not now", then that day and one day in three.
      */
     fun isTeaserDay(
-        hasFeatured: Boolean,
         showRecommendations: Boolean,
         disclosureShown: Boolean,
         dismissedDay: Long,
         daySeed: Long,
-    ): Boolean = !hasFeatured &&
-        showRecommendations &&
+    ): Boolean = showRecommendations &&
         !disclosureShown &&
         (dismissedDay == 0L || dismissedDay == daySeed || daySeed % 3 == 0L)
 }

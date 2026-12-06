@@ -87,27 +87,14 @@ object GameCompatibilityService {
                 put("modernBuild", BuildConfig.MODERN_ANDROID)
             }
 
-            PlayIntegrity.signingCertSha256?.let { requestBody.put("signingCertSha256", it) }
-
-            val attestation = KeyAttestationHelper.getAttestationFields("https://api.gamenative.app")
-            if (attestation != null) {
-                requestBody.put("nonce", attestation.first)
-                requestBody.put("attestationChain", JSONArray(attestation.second))
-            }
-
-            val bodyString = requestBody.toString()
-            val body = bodyString.toRequestBody("application/json".toMediaType())
-            val integrityToken = PlayIntegrity.requestToken(bodyString.toByteArray())
-            val requestBuilder = Request.Builder()
+            val request = Request.Builder()
                 .url(API_BASE_URL)
-                .post(body)
+                .post(requestBody.toString().toRequestBody("application/json".toMediaType()))
                 .header("Content-Type", "application/json")
-            if (integrityToken != null) {
-                requestBuilder.header("X-Integrity-Token", integrityToken)
-            }
+                .build()
 
             Timber.tag("GameCompatibilityService").i("Requesting compatibility batch: ${gameNames.size} games")
-            httpClient.newCall(requestBuilder.build()).execute().use { response ->
+            httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     Timber.tag("GameCompatibilityService")
                         .w("API request failed - HTTP ${response.code}")

@@ -2,7 +2,6 @@ package app.gamenative.api
 
 import app.gamenative.BuildConfig
 import app.gamenative.utils.Net
-import app.gamenative.utils.PlayIntegrity
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -52,23 +51,12 @@ object GameNativeApi {
         }
     }
 
-    suspend fun buildPostRequest(url: String, body: JSONObject): Request {
-        val mediaType = "application/json".toMediaType()
-        val bodyString = body.toString()
-        val requestBody = bodyString.toRequestBody(mediaType)
-
-        val integrityToken = PlayIntegrity.requestToken(bodyString.toByteArray())
-
-        val builder = Request.Builder()
+    suspend fun buildPostRequest(url: String, body: JSONObject): Request =
+        Request.Builder()
             .url(url)
-            .post(requestBody)
+            .post(body.toString().toRequestBody("application/json".toMediaType()))
             .header("Content-Type", "application/json")
-
-        if (integrityToken != null) {
-            builder.header("X-Integrity-Token", integrityToken)
-        }
-        return builder.build()
-    }
+            .build()
 
     suspend fun buildGetRequest(url: String): Request =
         Request.Builder()

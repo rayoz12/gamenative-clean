@@ -147,6 +147,12 @@ class LibraryViewModel @Inject constructor(
             cachedRecLoading = true
             onFilterApps(paginationCurrentPage)
         }
+        updateVisibleLibraryTabs(
+            LibraryTab.withRecommendationsEnabled(
+                PrefManager.libraryTabs.filter { it in LibraryTab.visibleEntries },
+                PrefManager.showRecommendations,
+            ),
+        )
         refreshRecommendationHero()
     }
 
@@ -191,7 +197,6 @@ class LibraryViewModel @Inject constructor(
 
     // Cached recommendation (fetched once at startup)
     @Volatile private var cachedRecommendation: RecommendedGame? = null
-    @Volatile private var cachedFeatured: app.gamenative.data.FeaturedItem? = null
     @Volatile private var cachedRecTeaser: Boolean = false
     @Volatile private var cachedRecLoading: Boolean = false
 
@@ -251,31 +256,6 @@ class LibraryViewModel @Inject constructor(
             }
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            if (gpuName != "Unknown GPU") {
-                DeviceGameStatsCache.refreshIfStale(
-                    deviceModel = HardwareUtils.getMachineName(),
-                    gpuName = gpuName,
-                    modernBuild = BuildConfig.MODERN_ANDROID,
-                )
-                GpuGameStatsCache.refreshIfStale(
-                    gpuName = gpuName,
-                    modernBuild = BuildConfig.MODERN_ANDROID,
-                )
-            } else {
-                Timber.tag("LibraryViewModel").w("Skipping device/GPU game stats fetch - GPU name is unknown")
-            }
-            _state.update {
-                it.copy(
-                    deviceGameStats = DeviceGameStatsCache.getAll(),
-                    gpuGameStats = GpuGameStatsCache.getAll(),
-                )
-            }
-            // Re-run filtering/sorting now that stats are available, if anything depends on them.
-            if (usesStats(_state.value)) {
-                onFilterApps(paginationCurrentPage)
-            }
-        }
 
         // Keep the Favorites tab and its badge in sync as the user stars or unstars games. When the
         // user is actually viewing the Favorites tab we rebuild the list so its contents change;
@@ -453,8 +433,7 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    private fun isTeaserDayNow(hasFeatured: Boolean, daySeed: Long): Boolean = LibraryLoadPolicy.isTeaserDay(
-        hasFeatured = hasFeatured,
+    private fun isTeaserDayNow(daySeed: Long): Boolean = LibraryLoadPolicy.isTeaserDay(
         showRecommendations = PrefManager.showRecommendations,
         disclosureShown = PrefManager.recDisclosureShown,
         dismissedDay = PrefManager.recTeaserDismissedDay,
@@ -462,10 +441,10 @@ class LibraryViewModel @Inject constructor(
     )
 
     private fun refreshRecommendationHero() {
+        if (!PrefManager.showRecommendations) return
         viewModelScope.launch(Dispatchers.IO) {
             val hero = RecommendationRepository.getHero(context)
             val daySeed = System.currentTimeMillis() / (24L * 60 * 60 * 1000)
-            cachedFeatured = hero.featured
             val personalized = PrefManager.showRecommendations && PrefManager.recDisclosureShown
             val recommendation = when {
                 personalized -> runCatching {
@@ -486,16 +465,13 @@ class LibraryViewModel @Inject constructor(
             }
             if (!personalized) RecommendationRepository.setRecommendationPool(emptyList())
             RecommendationRepository.setCurrentHeroRecommendation(recommendation)
-            // A live featured takes the slot (still gated by the showRecommendations
-            // toggle at display time), regardless of GOG consent.
-            cachedRecommendation = if (hero.featured != null) null else recommendation
-            // Frosted teaser: pre-consent only, never over a featured slot. Shows every day
-            // until the first "Not now", then one day in three. A frosted day stays frosted
-            // all day, dismissed or not.
-            cachedRecTeaser = isTeaserDayNow(hasFeatured = hero.featured != null, daySeed = daySeed)
+            cachedRecommendation = recommendation
+            // Frosted teaser: pre-consent only. Shows every day until the first "Not now",
+            // then one day in three. A frosted day stays frosted all day, dismissed or not.
+            cachedRecTeaser = isTeaserDayNow(daySeed = daySeed)
             cachedRecLoading = false
             heroResolved = true
-            RecommendationRepository.saveLastHeroSlot(context, hero.featured, cachedRecommendation)
+            RecommendationRepository.saveLastHeroSlot(context, cachedRecommendation)
             onFilterApps(paginationCurrentPage)
         }
     }
@@ -638,7 +614,11 @@ class LibraryViewModel @Inject constructor(
         loadEmptyStoreTab()
     }
 
-    private fun updateVisibleLibraryTabs(visibleTabs: List<LibraryTab>) {
+    private fun updateVisibleLibraryTabs(requestedTabs: List<LibraryTab>) {
+        val visibleTabs = LibraryTab.withRecommendationsEnabled(
+            requestedTabs,
+            PrefManager.showRecommendations,
+        )
         var tabChanged = false
         _state.update { currentState ->
             val currentTab = if (currentState.currentTab in visibleTabs) {
@@ -768,22 +748,6 @@ class LibraryViewModel @Inject constructor(
             } finally {
                 // Keep the loaded pages so the list refreshes in place without losing scroll.
                 onFilterApps(paginationCurrentPage).join()
-                // Fetch compatibility for current page after refresh
-                val currentPageGames = _state.value.appInfoList.map { it.name }
-                if (currentPageGames.isNotEmpty()) {
-                    fetchCompatibilityForPage(currentPageGames)
-                }
-                if (gpuName != "Unknown GPU") {
-                    DeviceGameStatsCache.refreshIfStale(
-                        deviceModel = HardwareUtils.getMachineName(),
-                        gpuName = gpuName,
-                        modernBuild = BuildConfig.MODERN_ANDROID,
-                    )
-                    GpuGameStatsCache.refreshIfStale(
-                        gpuName = gpuName,
-                        modernBuild = BuildConfig.MODERN_ANDROID,
-                    )
-                }
                 _state.update {
                     it.copy(
                         isRefreshing = false,
@@ -1434,44 +1398,28 @@ class LibraryViewModel @Inject constructor(
             val endIndex = min((clampedPage + 1) * pageSize, totalFound)
             var pagedList = combined.take(endIndex)
 
-            // Prepend the hero (featured > recommendation) as first item on ALL tab when
-            // enabled and not searching. Until this session's fetch resolves, the slot as last
-            // shown stands in, so the card comes with the first list and is replaced in place
-            // (same "HERO_SLOT" key, same position) rather than inserted later.
+            // Prepend the recommendation as first item on ALL tab when enabled and not
+            // searching. Until this session's fetch resolves, the slot as last shown stands in,
+            // so the card comes with the first list and is replaced in place (same
+            // "HERO_SLOT" key, same position) rather than inserted later.
             val resolved = heroResolved
             val storedSlot = lastHeroSlot
-            val (featured, rec) = LibraryLoadPolicy.heroSlot(
+            val rec = LibraryLoadPolicy.heroSlot(
                 freshResolved = resolved,
-                freshFeatured = cachedFeatured,
                 freshRecommendation = cachedRecommendation,
-                cachedFeatured = storedSlot?.featured,
                 cachedRecommendation = storedSlot?.recommendation,
             )
             val recTeaser = if (resolved) {
                 cachedRecTeaser
             } else {
-                isTeaserDayNow(hasFeatured = false, daySeed = System.currentTimeMillis() / (24L * 60 * 60 * 1000))
+                isTeaserDayNow(daySeed = System.currentTimeMillis() / (24L * 60 * 60 * 1000))
             }
             if (PrefManager.showRecommendations
                 && currentTab == LibraryTab.ALL
                 && currentState.searchQuery.isEmpty()
             ) {
-                val heroItem = when {
-                    featured != null -> LibraryItem(
-                        index = -1,
-                        appId = "FEATURED_${featured.campaignId}",
-                        name = featured.title,
-                        heroImageUrl = featured.heroImageUrl,
-                        headerImageUrl = featured.heroImageUrl,
-                        capsuleImageUrl = featured.capsuleImageUrl ?: featured.heroImageUrl,
-                        iconHash = featured.iconUrl ?: featured.capsuleImageUrl ?: featured.heroImageUrl,
-                        isRecommended = true,
-                        isFeatured = true,
-                        recommendedGameId = featured.campaignId,
-                        recSource = "hero",
-                        gameSource = GameSource.STEAM,
-                    )
-                    rec != null -> LibraryItem(
+                val heroItem = if (rec != null) {
+                    LibraryItem(
                         index = -1,
                         appId = "RECOMMENDED_${rec.id}",
                         name = rec.name,
@@ -1488,7 +1436,8 @@ class LibraryViewModel @Inject constructor(
                         isRecTeaser = recTeaser || cachedRecLoading,
                         isRecLoading = cachedRecLoading,
                     )
-                    else -> null
+                } else {
+                    null
                 }
                 if (heroItem != null) {
                     pagedList = listOf(heroItem) + pagedList.map { it.copy(index = it.index + 1) }
@@ -1502,9 +1451,6 @@ class LibraryViewModel @Inject constructor(
             }
 
             if (generation != filterGeneration.get()) return@launch
-
-            // Fetch compatibility for current page games
-            fetchCompatibilityForPage(pagedList.map { it.name })
 
             // App ids across every source the Favorites tab shows. Cache it so a later favorite
             // toggle can recount the badge cheaply, and use it here so the badge matches the tab
@@ -1557,89 +1503,6 @@ class LibraryViewModel @Inject constructor(
      */
     private fun matches(gameName: String, searchQuery:String): Boolean {
         return gameName.contains(searchQuery, ignoreCase = true) || gameName.unaccent().contains(searchQuery, ignoreCase = true)
-    }
-
-    /**
-     * Fetches compatibility information for games in paginated batches.
-     * Checks cache first, then fetches uncached games in batches of 50.
-     */
-    private fun fetchCompatibilityForPage(gameNames: List<String>) {
-        if (gameNames.isEmpty()) {
-            Timber.tag("LibraryViewModel").d("fetchCompatibilityForPage: No game names provided")
-            return
-        }
-
-        Timber.tag("LibraryViewModel").d("fetchCompatibilityForPage: Fetching compatibility for ${gameNames.size} games, GPU: $gpuName")
-
-        // Don't make API calls if GPU name is unknown
-        if (gpuName == "Unknown GPU") {
-            Timber.tag("LibraryViewModel").w("Skipping compatibility fetch - GPU name is unknown")
-            return
-        }
-
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                // Separate cached and uncached games
-                val uncachedGames = mutableListOf<String>()
-                val cachedResults = mutableMapOf<String, GameCompatibilityService.GameCompatibilityResponse>()
-
-                for (gameName in gameNames) {
-                    val cached = GameCompatibilityCache.getCached(gameName)
-                    if (cached != null) {
-                        cachedResults[gameName] = cached
-                        Timber.tag("LibraryViewModel").d("Using cached result for: $gameName")
-                    } else {
-                        uncachedGames.add(gameName)
-                    }
-                }
-
-                Timber.tag("LibraryViewModel").d("Cached: ${cachedResults.size}, Uncached: ${uncachedGames.size}")
-
-                // Update state with cached results immediately (for instant UI update)
-                if (cachedResults.isNotEmpty()) {
-                    updateCompatibilityState(cachedResults)
-                }
-
-                // Only fetch if there are uncached games
-                if (uncachedGames.isEmpty()) {
-                    Timber.tag("LibraryViewModel").d("All games in page are cached, skipping API call")
-                    return@launch
-                }
-
-                // Fetch uncached games in batches of 25
-                val batchSize = 100
-                val fetchedResults = mutableMapOf<String, GameCompatibilityService.GameCompatibilityResponse>()
-
-                for (i in uncachedGames.indices step batchSize) {
-                    val batch = uncachedGames.subList(i, min(i + batchSize, uncachedGames.size))
-                    Timber.tag("LibraryViewModel").d("Fetching batch ${i / batchSize + 1} with ${batch.size} games")
-                    val batchResults = GameCompatibilityService.fetchCompatibility(batch, gpuName)
-
-                    if (batchResults != null) {
-                        Timber.tag("LibraryViewModel").d("Received ${batchResults.size} results from API")
-                        // Cache all results using batch caching
-                        GameCompatibilityCache.cacheAll(batchResults)
-                        fetchedResults.putAll(batchResults)
-                    } else {
-                        Timber.tag("LibraryViewModel").w("API returned null for batch")
-                    }
-                }
-
-                // Update state with newly fetched results
-                if (fetchedResults.isNotEmpty()) {
-                    updateCompatibilityState(fetchedResults)
-                    // Re-apply list filtering once new compatibility data is available
-                    if (_state.value.appInfoSortType.contains(AppFilter.COMPATIBLE) ||
-                        _state.value.currentSortOption == SortOption.COMPATIBILITY
-                    ) {
-                        onFilterApps(paginationCurrentPage)
-                    }
-                }
-            } catch (e: Exception) {
-                Timber.tag("LibraryViewModel").e(e, "Error fetching compatibility data: ${e.message}")
-                e.printStackTrace()
-            }
-        }
     }
 
     /**

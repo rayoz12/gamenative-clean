@@ -1265,7 +1265,7 @@ private fun LibraryScreenContent(
                     )
                 }
                 // When on Steam/GOG/Epic/Amazon tab and not logged in, or LOCAL tab with no custom games, show splash
-                if (state.currentTab == LibraryTab.RECOMMENDED) {
+                if (state.currentTab == LibraryTab.RECOMMENDED && PrefManager.showRecommendations) {
                     if (recDisclosureShown) {
                         RecommendedTabPane(
                             currentPaneType = currentPaneType,

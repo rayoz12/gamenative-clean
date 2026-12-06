@@ -1,7 +1,6 @@
 package app.gamenative.data
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.Transient
 
 @Serializable
 data class RecommendedGame(
@@ -28,17 +27,10 @@ data class RecommendedGame(
     // Full-bleed landscape art for the library backdrop, when the hero is not suited to it
     // (GOG's store background fades to white at the bottom).
     val backdropImageUrl: String? = null,
-    // Populated only when this card is a server-driven featured (see FeaturedItem.kt).
-    @Transient val isFeatured: Boolean = false,
-    @Transient val featuredStatus: String? = null,
-    @Transient val featuredCtas: List<FeaturedCta> = emptyList(),
 )
 
-/** A resolved (localized) featured call-to-action shown on the detail screen. */
-data class FeaturedCta(
-    val label: String,
-    val url: String,
-    val primary: Boolean = false,
-    val type: String = "",
-    val appId: Int? = null,
+/** Response of POST /api/games/hero: the static recommendation. Promotional fields are ignored. */
+@Serializable
+data class HeroResponse(
+    val recommendation: RecommendedGame? = null,
 )

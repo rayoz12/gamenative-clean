@@ -61,7 +61,6 @@ data class LibraryItem(
     val recSeedIconUrl: String? = null,
     val recStoreCard: Boolean = false,
     val recSource: String = "",
-    val isFeatured: Boolean = false,
     val isRecTeaser: Boolean = false,
     val isRecLoading: Boolean = false,
 ) {

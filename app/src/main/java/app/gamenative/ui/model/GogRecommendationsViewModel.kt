@@ -66,12 +66,14 @@ class GogRecommendationsViewModel @Inject constructor(
     }
 
     fun loadIfNeeded() {
+        if (!PrefManager.showRecommendations) return
         if (loaded) return
         loaded = true
         refresh()
     }
 
     fun refresh() {
+        if (!PrefManager.showRecommendations) return
         viewModelScope.launch(Dispatchers.IO) {
             _state.update { it.copy(loading = true, error = false) }
             try {

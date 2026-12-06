@@ -2,8 +2,6 @@ package app.gamenative.api
 
 import app.gamenative.shadercache.ShaderCacheKey
 import app.gamenative.shadercache.ShaderPool
-import app.gamenative.utils.KeyAttestationHelper
-import app.gamenative.utils.PlayIntegrity
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -33,49 +31,18 @@ object ShaderCacheApi {
 
     private const val TAG = "ShaderCacheApi"
     private const val BASE_URL = "https://api.gamenative.app/v1/shadercache"
-    private const val ATTESTATION_BASE_URL = "https://api.gamenative.app"
 
     private data class Raw(val code: Int, val body: String)
 
-    /** A request body as sent, and the integrity token issued for exactly these bytes. */
-    internal class SignedBody(val bytes: ByteArray, val integrityToken: String?)
-
     /** The pools of [key] the server has, by layer; empty when it has none. */
-    suspend fun fetchPools(key: ShaderCacheKey): ApiResult<Map<String, Pool>> {
-        val signed = sign(poolsRequest(key))
-        return call("pools") { it.url("$BASE_URL/pools").signedPost(signed) }
+    suspend fun fetchPools(key: ShaderCacheKey): ApiResult<Map<String, Pool>> =
+        call("pools") { it.url("$BASE_URL/pools").post(jsonBody(poolsRequest(key))) }
             .map { raw -> if (raw.code == 404) emptyMap() else parsePools(raw.body) }
-    }
 
     internal fun poolsRequest(key: ShaderCacheKey): JSONObject = JSONObject().put("game", key.game).apply {
         key.dxvk?.let { put("dxvk", it) }
         key.vkd3d?.let { put("vkd3d", it) }
     }
-
-    private suspend fun sign(body: JSONObject): SignedBody = withContext(Dispatchers.IO) {
-        signBody(
-            body,
-            PlayIntegrity.signingCertSha256,
-            { PlayIntegrity.requestToken(it) },
-        ) { KeyAttestationHelper.getAttestationFields(ATTESTATION_BASE_URL) }
-    }
-
-    /** Key attestation is only added when no integrity token could be had for the body. */
-    internal suspend fun signBody(
-        body: JSONObject,
-        signingCertSha256: String?,
-        requestToken: suspend (ByteArray) -> String?,
-        attestation: suspend () -> Pair<String, List<String>>?,
-    ): SignedBody {
-        signingCertSha256?.let { body.put("signingCertSha256", it) }
-        val bytes = body.toString().toByteArray()
-        requestToken(bytes)?.let { return SignedBody(bytes, it) }
-        attestation()?.let { (nonce, chain) -> body.put("nonce", nonce).put("attestationChain", JSONArray(chain)) }
-        return SignedBody(body.toString().toByteArray(), null)
-    }
-
-    private fun Request.Builder.signedPost(signed: SignedBody): Request.Builder =
-        post(signed.bytes.toRequestBody(JSON)).apply { signed.integrityToken?.let { header("X-Integrity-Token", it) } }
 
     internal fun parsePools(body: String): Map<String, Pool> {
         // Another service on this host can answer an unknown path with a 200 of its own.
