@@ -72,11 +72,9 @@ android {
         versionCode = 28
         versionName = "1.4.2-prerelease"
 
-        buildConfigField("boolean", "GOLD", "false")
         fun secret(name: String) =
             project.findProperty(name) as String? ?: System.getenv(name) ?: ""
 
-        buildConfigField("String", "REVENUECAT_API_KEY", "\"${secret("REVENUECAT_API_KEY").ifEmpty { "goog_iCoffJTvTFYjqalcgCdtXDErPQa" }}\"")
         buildConfigField("String", "STEAMGRIDDB_API_KEY", "\"${secret("STEAMGRIDDB_API_KEY")}\"")
         buildConfigField("String", "CLOUD_PROJECT_NUMBER", "\"${secret("CLOUD_PROJECT_NUMBER")}\"")
         val iconValue = "@mipmap/ic_launcher"
@@ -178,21 +176,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.getByName("pluvia")
-        }
-        create("release-gold") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            signingConfig = signingConfigs.getByName("pluvia")
-            applicationIdSuffix = ".gold"
-            buildConfigField("boolean", "GOLD", "true")
-            val iconValue = "@mipmap/ic_launcher_gold"
-            val iconRoundValue = "@mipmap/ic_launcher_gold_round"
-            manifestPlaceholders.putAll(
-                mapOf(
-                    "icon" to iconValue,
-                    "roundIcon" to iconRoundValue,
-                ),
-            )
         }
     }
 
@@ -426,7 +409,6 @@ dependencies {
 
     // Chrome Custom Tabs for GOG OAuth
     implementation("androidx.browser:browser:1.8.0")
-    implementation("com.revenuecat.purchases:purchases:10.15.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
 
     // JavaSteam

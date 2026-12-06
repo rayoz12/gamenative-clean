@@ -295,7 +295,6 @@ object SessionReport {
             runCatching { putAll(SessionProcessTelemetry.properties()) }
                 .onFailure { Timber.w(it, "SessionReport: process properties failed") }
             put("fps_cap_configured", app.gamenative.powercontrol.PowerManager.targetFps.coerceAtLeast(0))
-            put("optimize_state", OptimizeState.properties())
             runCatching {
                 val designCap = frameRating?.fpsBy5Min?.takeIf { it.isNotEmpty() }
                     ?.let { designCapDetected(it, PowerTelemetry.bucketLoads()) } ?: false
