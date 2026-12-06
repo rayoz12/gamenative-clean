@@ -1323,8 +1323,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">Fallo reciente</string>
     <string name="main_recent_crash_message">¡Lo sentimos!\nSería de gran ayuda conocer el problema reciente que has tenido.\nPuedes ver y exportar el registro del fallo más reciente en los ajustes de la aplicación y adjuntarlo como un \'issue\' de GitHub en el repositorio del proyecto.\n¡El enlace al repositorio de GitHub también está en los ajustes!</string>
-    <string name="main_share">Compartir</string>
-    <string name="main_share_text">Descubre GameNative: juega a tus juegos Steam de PC en Android, con soporte completo de guardados en la nube.\nhttps://gamenative.app\nÚnete a la comunidad: https://discord.gg/2hKv4VfZfE</string>
 
     <!-- PluviaMain: Game Launch -->
     <string name="main_downloading_entry">Descargando %s…</string>
@@ -1799,7 +1797,6 @@
     <string name="recommended_badge">Recomendado</string>
     <string name="recommended_buy_button">Comprar en GOG</string>
     <string name="rec_buy_with_price">%1$s · Comprar en GOG</string>
-    <string name="recommended_support_message">Recibimos una comisión por las compras realizadas a través de este enlace.</string>
     <string name="recommended_about_heading">Sobre este juego</string>
     <string name="recommended_review_count">Basado en %1$s reseñas</string>
     <string name="library_store_media_page">%1$d de %2$d</string>
@@ -2498,27 +2495,6 @@
     <string name="rec_teaser_subtitle">Toca para echar un vistazo</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Patrocinado</string>
-    <string name="featured_action_wishlist">Lista de deseos</string>
-    <string name="featured_action_wishlist_on">Añadir a la lista en %1$s</string>
-    <string name="featured_action_wishlisted">En la lista de deseados</string>
-    <string name="featured_action_get_demo">Obtener la demo</string>
-    <string name="featured_action_in_library">En la biblioteca</string>
-    <string name="featured_action_failed">No se pudo completar en la aplicación: abriendo la página de la tienda</string>
-    <string name="featured_action_preorder">Reservar</string>
-    <string name="featured_action_preorder_on">Reservar en %1$s</string>
-    <string name="featured_action_buy">Comprar</string>
-    <string name="featured_action_buy_on">Comprar en %1$s</string>
-    <string name="featured_action_notify">Avísame</string>
-    <string name="featured_action_visit">Más información</string>
-    <string name="featured_status_coming_soon_title">Próximamente</string>
-    <string name="featured_status_coming_soon_body">Añádelo a tu lista de deseos para recibir un aviso cuando se lance</string>
-    <string name="featured_status_early_access_title">Acceso anticipado</string>
-    <string name="featured_status_early_access_body">Disponible ahora en acceso anticipado</string>
-    <string name="featured_status_preorder_title">Reserva ya</string>
-    <string name="featured_status_preorder_body">Resérvalo para tenerlo listo en el lanzamiento</string>
-    <string name="featured_status_out_now_title">Ya disponible</string>
-    <string name="featured_status_out_now_body">Disponible ahora</string>
     <string name="tab_recommended">Recomendados</string>
     <string name="gog_rec_empty">Añade o juega a algunos juegos para recibir recomendaciones de GOG basadas en tu biblioteca.</string>
     <!-- Steam achievements -->
@@ -2802,10 +2778,6 @@
     <string name="xr_open_composite_toggle">Compatibilidad con SteamVR (OpenVR)</string>
     <string name="xr_open_composite_toggle_desc">Redirige los juegos creados para SteamVR a través de OpenComposite. Actívalo si el juego dice que SteamVR no está en ejecución o se queda en plano con el modo VR activado.</string>
     <string name="xr_render_scale">Escala de renderizado de RV</string>
-    <string name="settings_info_boot_ads_title">Pantallas de carga patrocinadas</string>
-    <string name="settings_info_boot_ads_subtitle">Mantener esto activado ayuda a apoyar el desarrollo de GameNative. Nunca ralentiza el inicio de los juegos ni te afecta de ninguna manera.</string>
-    <string name="settings_info_boot_recs_title">Recomendaciones de juegos en pantallas de carga</string>
-    <string name="settings_info_boot_recs_subtitle">Mostrar un juego que podría gustarte mientras arranca un juego, cuando no hay tarjeta de patrocinador.</string>
     <string name="settings_interface_verbose_boot_title">Progreso de inicio detallado</string>
     <string name="settings_interface_verbose_boot_subtitle">Muestra el paso actual y una barra de progreso real mientras arranca un contenedor</string>
     <string name="boot_progress_preparing">Preparando contenedor</string>
@@ -2828,18 +2800,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">componente %1$s</string>
     <string name="boot_progress_core_driver">controlador principal %1$s</string>
-    <string name="boot_rec_badge">Recomendado para ti</string>
-    <string name="boot_ad_close_cd">Cerrar esta tarjeta</string>
-    <string name="boot_ad_sheet_title_sponsored">Sobre las tarjetas de patrocinio</string>
-    <string name="boot_ad_sheet_title_rec">Sobre las recomendaciones</string>
-    <string name="boot_ad_sheet_body_sponsored">Las tarjetas de patrocinio ayudan a financiar el trabajo a tiempo completo en GameNative. Puedes cambiarlo en cualquier momento en Ajustes.</string>
-    <string name="boot_ad_sheet_body_rec">Las recomendaciones se eligen según los juegos que juegas. Puedes cambiarlo en cualquier momento en Ajustes.</string>
-    <string name="boot_ad_close_one">Cerrar esta</string>
-    <string name="boot_ad_turn_off_sponsored">Desactivar tarjetas de patrocinio</string>
-    <string name="boot_ad_turn_off_rec">Desactivar recomendaciones</string>
-    <string name="boot_ad_not_now">Ahora no</string>
-    <string name="boot_quiz_win_default">¡Correcto!</string>
-    <string name="boot_quiz_lose_default">La respuesta era %1$s</string>
     <string name="gyro_aiming">Apuntado con giroscopio</string>
     <string name="gyro_settings_title">Ajustes del giroscopio</string>
     <string name="gyro_section_output">Salida y movimiento</string>

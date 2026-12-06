@@ -104,28 +104,11 @@ Most of the time you don't need this — if you just want to play, grab the rele
 
 ## Analytics & privacy
 
-GameNative uses [PostHog](https://posthog.com) for anonymous analytics. No personal information is ever collected — no names, emails, IPs or device identifiers.
+This build does **not** include analytics, advertising, crash-reporting, or usage-tracking SDKs. Game launch events, hardware details, performance metrics, recommendation interactions, and similar telemetry are not sent anywhere. Diagnostics and session reports stay on your device unless you explicitly export them.
 
-**Always collected**, to improve game compatibility:
-- Game launch, close and exit events (game name, store, session length, average FPS, container config)
-- Game install, cancel and uninstall events
-
-This is how we figure out which games work, how well they run, and which configs to apply automatically for the next person. It can't identify you.
-
-**Optional**, and switchable under *Settings → Info → Usage Analytics*:
-- Feature usage (on-screen keyboard, controller, HUD, control editor)
-- Login success/failure events
-- Recommendation interactions
-- App lifecycle events (foreground/background)
-- Cloud sync events
+Game recommendations are off by default and only share game identifiers with GOG after you opt in. This build uses no affiliate or referral links.
 
 The full [Privacy Policy](PrivacyPolicy/README.md) has the details.
-
-## Sponsors
-
-GameNative is sponsored by [CodeRabbit](https://coderabbit.link/gnative).
-
-[![Star History Chart](https://star-history.dera.page/svg?repos=utkarshdalal/GameNative&type=Date&theme=dark)](https://star-history.dera.page/#utkarshdalal/GameNative&Date)
 
 ## License
 

@@ -1383,10 +1383,6 @@
     <string name="settings_info_libraries_subtitle">See what technologies make GameNative possible</string>
     <string name="settings_info_privacy_title">Privacy Policy</string>
     <string name="settings_info_privacy_subtitle">Opens a link to GameNative\'s privacy policy</string>
-    <string name="settings_info_boot_ads_title">Sponsored loading screens</string>
-    <string name="settings_info_boot_ads_subtitle">Keeping this on helps support GameNative\'s development. It never slows down game launches or affects you in any way.</string>
-    <string name="settings_info_boot_recs_title">Game recommendations on loading screens</string>
-    <string name="settings_info_boot_recs_subtitle">Show a game you might like while a game boots, when there is no sponsor card.</string>
     <string name="settings_interface_verbose_boot_title">Detailed launch progress</string>
     <string name="settings_interface_verbose_boot_subtitle">Show the current step and a real progress bar while a container boots</string>
     <string name="boot_progress_preparing">Preparing container</string>
@@ -1673,8 +1669,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">Recent Crash</string>
     <string name="main_recent_crash_message">Sorry about that!\nIt would be nice to know about the recent issue you\'ve had.\nYou can view and export the most recent crash log in the app\'s settings and attach it as a Github issue in the project\'s repository.\nLink to the Github repo is also in settings!</string>
-    <string name="main_share">Share</string>
-    <string name="main_share_text">Check out GameNative - play your PC Steam games on Android, with full support for cloud saves!\nhttps://gamenative.app\nJoin the community: https://discord.gg/2hKv4VfZfE</string>
 
     <!-- PluviaMain: Game Launch -->
     <string name="main_downloading_entry">Downloading %s</string>
@@ -2700,7 +2694,6 @@
     <string name="recommended_badge">Recommended</string>
     <string name="recommended_buy_button">Purchase on GOG</string>
     <string name="rec_buy_with_price">%1$s · Purchase on GOG</string>
-    <string name="recommended_support_message">We earn a commission on purchases made through this link.</string>
     <string name="recommended_about_heading">About This Game</string>
     <string name="recommended_review_count">Based on %1$s reviews</string>
     <string name="library_store_media_page">%1$d of %2$d</string>
@@ -2712,39 +2705,6 @@
     <string name="library_store_about_collapse">Collapse About This Game</string>
 
     <!-- FeaturedItem (server-driven promoted slot) -->
-    <string name="featured_badge">Sponsored</string>
-    <string name="boot_rec_badge">Recommended for you</string>
-    <string name="boot_ad_close_cd">Close this card</string>
-    <string name="boot_ad_sheet_title_sponsored">About sponsor cards</string>
-    <string name="boot_ad_sheet_title_rec">About recommendations</string>
-    <string name="boot_ad_sheet_body_sponsored">Sponsor cards help fund full-time work on GameNative. You can change this any time in Settings.</string>
-    <string name="boot_ad_sheet_body_rec">Recommendations are picked from the games you play. You can change this any time in Settings.</string>
-    <string name="boot_ad_close_one">Close this one</string>
-    <string name="boot_ad_turn_off_sponsored">Turn off sponsor cards</string>
-    <string name="boot_ad_turn_off_rec">Turn off recommendations</string>
-    <string name="boot_ad_not_now">Not now</string>
-    <string name="boot_quiz_win_default">Correct!</string>
-    <string name="boot_quiz_lose_default">The answer was %1$s</string>
-    <string name="featured_action_wishlist">Wishlist</string>
-    <string name="featured_action_wishlist_on">Wishlist on %1$s</string>
-    <string name="featured_action_wishlisted">Wishlisted</string>
-    <string name="featured_action_get_demo">Get the Demo</string>
-    <string name="featured_action_in_library">In Library</string>
-    <string name="featured_action_failed">Couldn\'t finish in the app — opening the store page</string>
-    <string name="featured_action_preorder">Pre-order</string>
-    <string name="featured_action_preorder_on">Pre-order on %1$s</string>
-    <string name="featured_action_buy">Buy</string>
-    <string name="featured_action_buy_on">Buy on %1$s</string>
-    <string name="featured_action_notify">Notify me</string>
-    <string name="featured_action_visit">Learn more</string>
-    <string name="featured_status_coming_soon_title">Coming Soon</string>
-    <string name="featured_status_coming_soon_body">Wishlist now to get notified the moment it launches</string>
-    <string name="featured_status_early_access_title">Early Access</string>
-    <string name="featured_status_early_access_body">Available now in Early Access</string>
-    <string name="featured_status_preorder_title">Pre-order Now</string>
-    <string name="featured_status_preorder_body">Pre-order to be ready at launch</string>
-    <string name="featured_status_out_now_title">Out Now</string>
-    <string name="featured_status_out_now_body">Available now</string>
     <string name="review_overwhelmingly_positive">Overwhelmingly Positive</string>
     <string name="review_very_positive">Very Positive</string>
     <string name="review_mostly_positive">Mostly Positive</string>

@@ -1267,8 +1267,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">Kürzlicher Absturz</string>
     <string name="main_recent_crash_message">Tut uns leid!\nTeile uns gern mit, was passiert ist.\nDu kannst das letzte Crash-Log im App-Setup anzeigen/exportieren und bei Github als Issue einreichen.\nDer Link ist auch in den Einstellungen!</string>
-    <string name="main_share">Teilen</string>
-    <string name="main_share_text">Check out GameNative - play your PC Steam games on Android, with full support for cloud saves!\nhttps://gamenative.app\nJoin the community: https://discord.gg/2hKv4VfZfE</string>
     <string name="main_downloading_entry">%s wird heruntergeladen</string>
     <!-- PluviaMain: Game Launch -->
     <string name="main_downloading_steam">Steam wird heruntergeladen…</string>
@@ -1741,7 +1739,6 @@
     <string name="recommended_badge">Empfohlen</string>
     <string name="recommended_buy_button">Auf GOG kaufen</string>
     <string name="rec_buy_with_price">%1$s · Auf GOG kaufen</string>
-    <string name="recommended_support_message">Wir erhalten eine Provision für Käufe über diesen Link.</string>
     <string name="recommended_about_heading">Über dieses Spiel</string>
     <string name="recommended_review_count">Basierend auf %1$s Bewertungen</string>
     <string name="library_store_media_page">%1$d von %2$d</string>
@@ -2440,27 +2437,6 @@
     <string name="rec_teaser_subtitle">Zum Ansehen tippen</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Gesponsert</string>
-    <string name="featured_action_wishlist">Wunschliste</string>
-    <string name="featured_action_wishlist_on">Auf %1$s auf die Wunschliste</string>
-    <string name="featured_action_wishlisted">Auf der Wunschliste</string>
-    <string name="featured_action_get_demo">Demo holen</string>
-    <string name="featured_action_in_library">In der Bibliothek</string>
-    <string name="featured_action_failed">In der App nicht möglich – Store-Seite wird geöffnet</string>
-    <string name="featured_action_preorder">Vorbestellen</string>
-    <string name="featured_action_preorder_on">Auf %1$s vorbestellen</string>
-    <string name="featured_action_buy">Kaufen</string>
-    <string name="featured_action_buy_on">Auf %1$s kaufen</string>
-    <string name="featured_action_notify">Benachrichtigen</string>
-    <string name="featured_action_visit">Mehr erfahren</string>
-    <string name="featured_status_coming_soon_title">Demnächst</string>
-    <string name="featured_status_coming_soon_body">Jetzt auf die Wunschliste setzen und zum Launch benachrichtigt werden</string>
-    <string name="featured_status_early_access_title">Early Access</string>
-    <string name="featured_status_early_access_body">Jetzt im Early Access verfügbar</string>
-    <string name="featured_status_preorder_title">Jetzt vorbestellen</string>
-    <string name="featured_status_preorder_body">Vorbestellen und zum Launch bereit sein</string>
-    <string name="featured_status_out_now_title">Jetzt erhältlich</string>
-    <string name="featured_status_out_now_body">Jetzt verfügbar</string>
     <string name="tab_recommended">Empfohlen</string>
     <string name="gog_rec_empty">Füge Spiele hinzu oder spiele welche, um GOG-Empfehlungen basierend auf deiner Bibliothek zu erhalten.</string>
     <!-- Steam achievements -->
@@ -2744,10 +2720,6 @@
     <string name="xr_open_composite_toggle">SteamVR-(OpenVR-)Kompatibilität</string>
     <string name="xr_open_composite_toggle_desc">Leitet für SteamVR entwickelte Spiele über OpenComposite. Aktivieren, wenn das Spiel meldet, dass SteamVR nicht läuft, oder im VR-Modus flach bleibt.</string>
     <string name="xr_render_scale">VR-Renderskalierung</string>
-    <string name="settings_info_boot_ads_title">Gesponserte Ladebildschirme</string>
-    <string name="settings_info_boot_ads_subtitle">Wenn du das aktiviert lässt, unterstützt du die Entwicklung von GameNative. Es verlangsamt niemals den Spielstart und beeinträchtigt dich in keiner Weise.</string>
-    <string name="settings_info_boot_recs_title">Spielempfehlungen auf Ladebildschirmen</string>
-    <string name="settings_info_boot_recs_subtitle">Zeigt beim Start eines Spiels ein Spiel, das dir gefallen könnte – wenn keine Sponsorkarte vorliegt.</string>
     <string name="settings_interface_verbose_boot_title">Detaillierter Startfortschritt</string>
     <string name="settings_interface_verbose_boot_subtitle">Aktuellen Schritt und einen echten Fortschrittsbalken anzeigen, während ein Container startet</string>
     <string name="boot_progress_preparing">Container wird vorbereitet</string>
@@ -2770,18 +2742,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">Komponente %1$s</string>
     <string name="boot_progress_core_driver">Kerntreiber %1$s</string>
-    <string name="boot_rec_badge">Für dich empfohlen</string>
-    <string name="boot_ad_close_cd">Diese Karte schließen</string>
-    <string name="boot_ad_sheet_title_sponsored">Über Sponsorkarten</string>
-    <string name="boot_ad_sheet_title_rec">Über Empfehlungen</string>
-    <string name="boot_ad_sheet_body_sponsored">Sponsorkarten helfen, die Vollzeitarbeit an GameNative zu finanzieren. Du kannst das jederzeit in den Einstellungen ändern.</string>
-    <string name="boot_ad_sheet_body_rec">Empfehlungen basieren auf den Spielen, die du spielst. Du kannst das jederzeit in den Einstellungen ändern.</string>
-    <string name="boot_ad_close_one">Diese schließen</string>
-    <string name="boot_ad_turn_off_sponsored">Sponsorkarten ausschalten</string>
-    <string name="boot_ad_turn_off_rec">Empfehlungen ausschalten</string>
-    <string name="boot_ad_not_now">Nicht jetzt</string>
-    <string name="boot_quiz_win_default">Richtig!</string>
-    <string name="boot_quiz_lose_default">Die Antwort war %1$s</string>
     <string name="gyro_aiming">Gyro-Zielen</string>
     <string name="gyro_settings_title">Gyro-Einstellungen</string>
     <string name="gyro_section_output">Ausgabe und Bewegung</string>

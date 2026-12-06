@@ -1281,10 +1281,6 @@
     <string name="settings_info_libraries_subtitle">GameNative を可能にするテクノロジーをご覧ください</string>
     <string name="settings_info_privacy_title">プライバシーポリシー</string>
     <string name="settings_info_privacy_subtitle">GameNative\'s プライバシー ポリシーへのリンクを開きます</string>
-    <string name="settings_info_boot_ads_title">スポンサー付きローディング画面</string>
-    <string name="settings_info_boot_ads_subtitle">オンのままにしておくと GameNative の開発を支援できます。ゲームの起動が遅くなることはなく、あなたに影響することも一切ありません。</string>
-    <string name="settings_info_boot_recs_title">ローディング画面におすすめゲームを表示</string>
-    <string name="settings_info_boot_recs_subtitle">スポンサーカードがないとき、ゲームの起動中におすすめのゲームを表示します。</string>
     <string name="settings_interface_verbose_boot_title">詳細な起動進捗</string>
     <string name="settings_interface_verbose_boot_subtitle">コンテナの起動中に現在のステップと実際の進捗バーを表示する</string>
     <string name="boot_progress_preparing">コンテナを準備中</string>
@@ -1564,8 +1560,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">最近のクラッシュ</string>
     <string name="main_recent_crash_message">申し訳ありません！\nお客様が遭遇した最近の問題について教えていただけると助かります。\nアプリの設定で最新のクラッシュログを表示・エクスポートし、プロジェクトのリポジトリに GitHub の issue として添付できます。\nGitHub リポジトリへのリンクも設定にあります！</string>
-    <string name="main_share">共有</string>
-    <string name="main_share_text">GameNative をチェックしてください - クラウドセーブを完全にサポートし、Android で PC Steam ゲームをプレイしましょう！\nhttps://gamenative.app\nコミュニティに参加してください: https://discord.gg/2hKv4VfZfE</string>
 
     <!-- PluviaMain: Game Launch -->
     <string name="main_downloading_entry">%sをダウンロード中</string>
@@ -2588,7 +2582,6 @@
     <string name="recommended_badge">推奨</string>
     <string name="recommended_buy_button">GOGで購入</string>
     <string name="rec_buy_with_price">%1$s · GOGで購入</string>
-    <string name="recommended_support_message">このリンクから購入された場合、当社は手数料を受け取ります。</string>
     <string name="recommended_about_heading">このゲームについて</string>
     <string name="recommended_review_count">%1$s のレビューに基づく</string>
     <string name="library_store_media_page">%2$d 件中 %1$d</string>
@@ -2600,39 +2593,6 @@
     <string name="library_store_about_collapse">「このゲームについて」を折りたたむ</string>
 
     <!-- FeaturedItem (server-driven promoted slot) -->
-    <string name="featured_badge">スポンサー</string>
-    <string name="boot_rec_badge">あなたへのおすすめ</string>
-    <string name="boot_ad_close_cd">このカードを閉じる</string>
-    <string name="boot_ad_sheet_title_sponsored">スポンサーカードについて</string>
-    <string name="boot_ad_sheet_title_rec">おすすめについて</string>
-    <string name="boot_ad_sheet_body_sponsored">スポンサーカードは GameNative の専任開発を支えています。設定でいつでも変更できます。</string>
-    <string name="boot_ad_sheet_body_rec">おすすめはプレイしたゲームをもとに選ばれます。設定でいつでも変更できます。</string>
-    <string name="boot_ad_close_one">これを閉じる</string>
-    <string name="boot_ad_turn_off_sponsored">スポンサーカードをオフにする</string>
-    <string name="boot_ad_turn_off_rec">おすすめをオフにする</string>
-    <string name="boot_ad_not_now">今はしない</string>
-    <string name="boot_quiz_win_default">正解！</string>
-    <string name="boot_quiz_lose_default">正解は %1$s でした</string>
-    <string name="featured_action_wishlist">ウィッシュリスト</string>
-    <string name="featured_action_wishlist_on">%1$s でウィッシュリストに追加</string>
-    <string name="featured_action_wishlisted">ウィッシュリスト追加済み</string>
-    <string name="featured_action_get_demo">デモを入手</string>
-    <string name="featured_action_in_library">ライブラリにあります</string>
-    <string name="featured_action_failed">アプリ内で完了できませんでした。ストアページを開きます</string>
-    <string name="featured_action_preorder">予約購入</string>
-    <string name="featured_action_preorder_on">%1$s で予約購入</string>
-    <string name="featured_action_buy">購入</string>
-    <string name="featured_action_buy_on">%1$s で購入</string>
-    <string name="featured_action_notify">通知を受け取る</string>
-    <string name="featured_action_visit">詳細を見る</string>
-    <string name="featured_status_coming_soon_title">近日公開</string>
-    <string name="featured_status_coming_soon_body">ウィッシュリストに追加すると、リリース時に通知されます</string>
-    <string name="featured_status_early_access_title">早期アクセス</string>
-    <string name="featured_status_early_access_body">早期アクセスで配信中</string>
-    <string name="featured_status_preorder_title">今すぐ予約購入</string>
-    <string name="featured_status_preorder_body">予約購入してリリースに備えよう</string>
-    <string name="featured_status_out_now_title">配信中</string>
-    <string name="featured_status_out_now_body">現在利用可能</string>
     <string name="review_overwhelmingly_positive">圧倒的に好評</string>
     <string name="review_very_positive">非常に好評</string>
     <string name="review_mostly_positive">やや好評</string>

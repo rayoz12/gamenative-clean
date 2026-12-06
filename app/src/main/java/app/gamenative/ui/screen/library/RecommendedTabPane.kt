@@ -19,8 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gamenative.PrefManager
-import app.gamenative.data.FeaturedItem
-import app.gamenative.data.RecommendationRepository
 import app.gamenative.R
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
@@ -47,16 +45,14 @@ fun RecommendedTabPane(
     onItemCountChanged: (Int) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val featured by RecommendationRepository.featuredList.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadIfNeeded()
         PrefManager.recommendedTabSeenDay = System.currentTimeMillis() / (24L * 60 * 60 * 1000)
     }
 
-    val items = remember(state.cards, featured) {
-        val campaigns = featured.mapIndexed { index, item -> item.toLibraryItem(index) }
-        campaigns + state.cards.mapIndexed { index, card -> card.toLibraryItem(campaigns.size + index) }
+    val items = remember(state.cards) {
+        state.cards.mapIndexed { index, card -> card.toLibraryItem(index) }
     }
 
     LaunchedEffect(items.size) {
@@ -126,21 +122,6 @@ fun RecommendedTabPane(
         }
     }
 }
-
-private fun FeaturedItem.toLibraryItem(index: Int): LibraryItem = LibraryItem(
-    index = index,
-    appId = "FEATURED_$campaignId",
-    name = title,
-    heroImageUrl = heroImageUrl,
-    headerImageUrl = heroImageUrl,
-    capsuleImageUrl = capsuleImageUrl ?: heroImageUrl,
-    iconHash = iconUrl ?: capsuleImageUrl ?: heroImageUrl,
-    gameSource = GameSource.STEAM,
-    isRecommended = true,
-    isFeatured = true,
-    recommendedGameId = campaignId,
-    recSource = "tab",
-)
 
 private fun GogRecCard.toLibraryItem(index: Int): LibraryItem = LibraryItem(
     index = index,

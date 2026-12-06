@@ -2,7 +2,7 @@ name: Pull Request build check
 
 on:
   pull_request:
-    branches: [ "master" ]
+    branches: [ "clean", "master" ]
     paths-ignore:
       - '**.md'
       - '.gitignore'
@@ -22,10 +22,10 @@ jobs:
     steps:
       - name: Checking out GameNative
         uses: actions/checkout@v4
-      - name: Check removed telemetry and upload surfaces stay removed
+      - name: Check removed telemetry, attestation, and upload surfaces stay removed
         run: |
-          if grep -RInE 'com\.posthog|PostHog|usageAnalyticsEnabled|ConversionTracker|CodeMapApi|CodePageApi|FexCodePages|ShaderCacheUploadWorker|UploadedEntries|OptimizeEvents|uploadAfterSession' app/src/main app/build.gradle.kts; then
-            echo "A removed telemetry or upload symbol is present again."
+          if grep -RInE 'com\.posthog|PostHog|usageAnalyticsEnabled|ConversionTracker|CodeMapApi|CodePageApi|FexCodePages|ShaderCacheUploadWorker|UploadedEntries|OptimizeEvents|uploadAfterSession|PlayIntegrity|KeyAttestationHelper|SigningCertificate|CLOUD_PROJECT_NUMBER|play-integrity' app/src/main app/build.gradle.kts gradle/libs.versions.toml; then
+            echo "A removed telemetry, attestation, or upload symbol is present again."
             exit 1
           fi
       - name: Check out leveldb + snappy submodules

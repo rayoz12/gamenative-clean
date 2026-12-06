@@ -1336,8 +1336,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">Plantage récent</string>
     <string name="main_recent_crash_message">Désolé pour ça !\nIl serait utile de connaître le problème récent que vous avez rencontré.\nVous pouvez consulter et exporter le journal de plantage le plus récent dans les paramètres de l\'application et le joindre comme problème Github dans le dépôt du projet.\nLe lien vers le dépôt Github se trouve également dans les paramètres !</string>
-    <string name="main_share">Partager</string>
-    <string name="main_share_text">Découvrez GameNative - jouez à vos jeux Steam PC sur Android, avec support complet des sauvegardes cloud !\nhttps://gamenative.app\nRejoignez la communauté : https://discord.gg/2hKv4VfZfE</string>
     <string name="main_downloading_entry">Téléchargement de %s</string>
 
     <!-- PluviaMain: Game Launch -->
@@ -1819,7 +1817,6 @@
     <string name="recommended_badge">Recommandé</string>
     <string name="recommended_buy_button">Acheter sur GOG</string>
     <string name="rec_buy_with_price">%1$s · Acheter sur GOG</string>
-    <string name="recommended_support_message">Nous percevons une commission sur les achats effectués via ce lien.</string>
     <string name="recommended_about_heading">À propos de ce jeu</string>
     <string name="recommended_review_count">Basé sur %1$s avis</string>
     <string name="library_store_media_page">%1$d sur %2$d</string>
@@ -2518,27 +2515,6 @@
     <string name="rec_teaser_subtitle">Appuyez pour jeter un œil</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Sponsorisé</string>
-    <string name="featured_action_wishlist">Liste de souhaits</string>
-    <string name="featured_action_wishlist_on">Ajouter sur %1$s</string>
-    <string name="featured_action_wishlisted">Dans la liste de souhaits</string>
-    <string name="featured_action_get_demo">Obtenir la démo</string>
-    <string name="featured_action_in_library">Dans la bibliothèque</string>
-    <string name="featured_action_failed">Impossible dans l\'application – ouverture de la page de la boutique</string>
-    <string name="featured_action_preorder">Précommander</string>
-    <string name="featured_action_preorder_on">Précommander sur %1$s</string>
-    <string name="featured_action_buy">Acheter</string>
-    <string name="featured_action_buy_on">Acheter sur %1$s</string>
-    <string name="featured_action_notify">Me prévenir</string>
-    <string name="featured_action_visit">En savoir plus</string>
-    <string name="featured_status_coming_soon_title">Bientôt disponible</string>
-    <string name="featured_status_coming_soon_body">Ajoutez-le à vos souhaits pour être averti dès sa sortie</string>
-    <string name="featured_status_early_access_title">Accès anticipé</string>
-    <string name="featured_status_early_access_body">Disponible dès maintenant en accès anticipé</string>
-    <string name="featured_status_preorder_title">Précommander</string>
-    <string name="featured_status_preorder_body">Précommandez pour être prêt au lancement</string>
-    <string name="featured_status_out_now_title">Disponible</string>
-    <string name="featured_status_out_now_body">Disponible maintenant</string>
     <string name="tab_recommended">Recommandés</string>
     <string name="gog_rec_empty">Ajoutez ou lancez des jeux pour obtenir des recommandations GOG basées sur votre bibliothèque.</string>
     <!-- Steam achievements -->
@@ -2804,10 +2780,6 @@
     <string name="xr_open_composite_toggle">Compatibilité SteamVR (OpenVR)</string>
     <string name="xr_open_composite_toggle_desc">Fait passer les jeux conçus pour SteamVR par OpenComposite. À activer si le jeu indique que SteamVR n’est pas lancé ou reste à plat avec le mode VR activé.</string>
     <string name="xr_render_scale">Échelle de rendu VR</string>
-    <string name="settings_info_boot_ads_title">Écrans de chargement sponsorisés</string>
-    <string name="settings_info_boot_ads_subtitle">Laisser cette option activée aide à soutenir le développement de GameNative. Cela ne ralentit jamais le lancement des jeux et ne vous affecte en aucune façon.</string>
-    <string name="settings_info_boot_recs_title">Recommandations de jeux sur les écrans de chargement</string>
-    <string name="settings_info_boot_recs_subtitle">Afficher un jeu qui pourrait vous plaire pendant le démarrage, en l\'absence de carte sponsorisée.</string>
     <string name="settings_interface_verbose_boot_title">Progression de démarrage détaillée</string>
     <string name="settings_interface_verbose_boot_subtitle">Afficher l\'étape en cours et une vraie barre de progression pendant le démarrage d\'un conteneur</string>
     <string name="boot_progress_preparing">Préparation du conteneur</string>
@@ -2830,18 +2802,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">composant %1$s</string>
     <string name="boot_progress_core_driver">pilote principal %1$s</string>
-    <string name="boot_rec_badge">Recommandé pour vous</string>
-    <string name="boot_ad_close_cd">Fermer cette carte</string>
-    <string name="boot_ad_sheet_title_sponsored">À propos des cartes sponsorisées</string>
-    <string name="boot_ad_sheet_title_rec">À propos des recommandations</string>
-    <string name="boot_ad_sheet_body_sponsored">Les cartes sponsorisées aident à financer le travail à plein temps sur GameNative. Vous pouvez modifier ce choix à tout moment dans les Paramètres.</string>
-    <string name="boot_ad_sheet_body_rec">Les recommandations sont choisies selon les jeux auxquels vous jouez. Vous pouvez modifier ce choix à tout moment dans les Paramètres.</string>
-    <string name="boot_ad_close_one">Fermer celle-ci</string>
-    <string name="boot_ad_turn_off_sponsored">Désactiver les cartes sponsorisées</string>
-    <string name="boot_ad_turn_off_rec">Désactiver les recommandations</string>
-    <string name="boot_ad_not_now">Pas maintenant</string>
-    <string name="boot_quiz_win_default">Correct !</string>
-    <string name="boot_quiz_lose_default">La réponse était %1$s</string>
     <string name="gyro_aiming">Visée gyroscopique</string>
     <string name="gyro_settings_title">Réglages du gyroscope</string>
     <string name="gyro_section_output">Sortie et mouvement</string>

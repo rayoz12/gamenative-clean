@@ -11,25 +11,14 @@ Sensitive data — including your login credentials and session information for 
 **Game Store Integrations**
 When you sign into a supported store (Steam, Epic Games, GOG, or Amazon), your device communicates directly with that store's servers to authenticate your account and access your game library. Any data those stores collect, store, or process is governed by their own privacy policies and terms of service.
 
-**Anonymous Usage Metadata**
-GameNative collects limited, non-personal technical metadata to improve compatibility and performance. This may include:
-
-- Game launch and close events
-- Selected configuration settings
-- Hardware category information such as GPU family or driver type
-- Performance indicators such as FPS ranges or crash flags
-
-This data:
-
-- Does not include your name, email, store credentials, IP address, or any direct identifiers
-- Cannot be used to identify you personally
-- Is used only to improve game compatibility, recommend working settings, and prioritize development fixes
+**No Analytics or Telemetry**
+This build of GameNative does not include analytics, advertising, crash-reporting, or usage-tracking SDKs. It does not send game launch events, hardware details, performance metrics, or any other telemetry to GameNative's servers. Diagnostics and session reports stay on your device unless you explicitly export and share them.
 
 GameNative does not build user profiles, track browsing activity, or sell data to third parties.
 
 ## Game Recommendations
 
-GameNative can suggest games you might like from GOG.com, based on the games you already play. **We do not send any of your game or account information to GOG unless you explicitly opt in by accepting an in-app consent prompt.** Until you consent, nothing about the games you play is shared with GOG. You can turn the feature off again at any time in **Settings → Interface → Show game recommendations**.
+Recommendations are **off by default**. This build does not send game or account information anywhere for recommendations unless you explicitly opt in through **Settings → Interface → Show game recommendations** and accept the in-app disclosure. Until you consent, nothing about the games you play is shared, and no recommendation requests are made.
 
 Once you have opted in:
 
@@ -37,19 +26,13 @@ Once you have opted in:
 - If you are signed into GOG, your GOG account identifier is included, so recommendations can be tailored and games you already own can be excluded.
 - These identifiers are sent directly to GOG's recommendation, catalog, and games-database services. GOG's handling of them is governed by GOG's own privacy policy.
 
-Recommended games link to GOG's store through an affiliate program (Commission Junction). If you follow one of these links, the affiliate network may record the click for attribution, and GameNative may earn a commission on any resulting purchase. This does not change the price you pay.
+Recommended games link directly to GOG's store. This build does not use affiliate or referral links, and GameNative earns no commission from them.
 
-Turning recommendations off stops all of the above: no game or account information is sent to GOG for recommendations, and the recommendations section is hidden.
+Turning recommendations off stops all of the above: no game or account information is sent to GOG for recommendations, and the recommendations tab is hidden.
 
 ## Third-Party Services
 
 GameNative functions as an interface to the game stores you choose to use (Steam, Epic Games, GOG, and Amazon). We have no control over or responsibility for how those platforms collect, use, or store your information. Please refer to each platform's privacy policy to understand how they handle your data.
-
-## Meta Horizon (Quest) Store Version
-
-**This section applies only to the version of GameNative distributed through the Meta Horizon Store. The free, open-source build distributed via GitHub does not collect or use any of the data described in this section.**
-
-On the Meta Horizon Store version, the app reads your Meta account ID and your subscription/entitlement status in order to confirm your access and unlock the app on that platform. This information is used only for that verification. It is processed on your device and through Meta's In-App Purchases platform, and Meta's handling of it is governed by Meta's privacy policy. We do not store it on our own servers, and we do not share or sell it.
 
 ## Data Security
 

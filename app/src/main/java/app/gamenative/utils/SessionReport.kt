@@ -110,8 +110,7 @@ object SessionReport {
         "appliedWineVersion", "appliedContainerVariant", "lastInstalledMainWrapper", "box64Version", "fexcoreVersion",
         "appVersion", "imgVersion", "openal_dlls", "xaudioDllsExtracted", "config_changed", "wineprefixNeedsUpdate",
         "dxwrapper", "wincomponents", "audioDriver", "graphicsDriver", "graphicsDriverAdreno", "desktopTheme",
-        "startupSelection", "language", "profileId", "selected_menu_item_id", "discord_support_prompt_shown",
-        "ai_debug_offer_last_shown", "app_id", "game_source", "workshopModPath",
+        "startupSelection", "language", "profileId", "selected_menu_item_id", "app_id", "game_source", "workshopModPath",
         "sharpnessLevel", "sharpnessEffect", "sharpnessDenoise", "configAppliedTs", "configAppliedAppVersion",
     )
 

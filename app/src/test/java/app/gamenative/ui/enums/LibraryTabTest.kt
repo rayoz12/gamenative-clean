@@ -34,10 +34,10 @@ class LibraryTabTest {
     }
 
     @Test
-    fun normalizeVisibleTabs_defaultsToAllSupportedTabs() {
+    fun normalizeVisibleTabs_defaultsToNonPromotionalTabs() {
         val result = LibraryTab.normalizeVisibleTabs("", supported)
 
-        assertEquals(supported, result)
+        assertEquals(supported.filterNot { it == LibraryTab.RECOMMENDED }, result)
     }
 
     @Test

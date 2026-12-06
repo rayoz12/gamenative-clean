@@ -1314,8 +1314,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">Нещодавній збій</string>
     <string name="main_recent_crash_message">Перепрошуємо!\nБуло б добре дізнатися про проблему, з якою Ви нещодавно зіткнулися.\nВи можете переглянути та експортувати останній журнал збою в налаштуваннях застосунку і додати його як проблему (issue) на GitHub у репозиторії проєкту.\nПосилання на репозиторій GitHub також знаходиться в налаштуваннях!</string>
-    <string name="main_share">Поділитися</string>
-    <string name="main_share_text">Спробуй GameNative — грай у свої Steam-ігри з ПК на Android з повною підтримкою хмарних збережень!\nhttps://gamenative.app\nПриєднуйся до спільноти: https://discord.gg/2hKv4VfZfE</string>
     <string name="main_downloading_entry">Завантаження %s</string>
 
     <!-- PluviaMain: Game Launch -->
@@ -1801,7 +1799,6 @@
     <string name="recommended_badge">Рекомендовано</string>
     <string name="recommended_buy_button">Купити в GOG</string>
     <string name="rec_buy_with_price">%1$s · Купити в GOG</string>
-    <string name="recommended_support_message">Ми отримуємо комісію з покупок, здійснених за цим посиланням.</string>
     <string name="recommended_about_heading">Про цю гру</string>
     <string name="recommended_review_count">На основі %1$s відгуків</string>
     <string name="library_store_media_page">%1$d з %2$d</string>
@@ -2502,27 +2499,6 @@
     <string name="rec_teaser_subtitle">Торкніться, щоб переглянути</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Спонсовано</string>
-    <string name="featured_action_wishlist">Список бажань</string>
-    <string name="featured_action_wishlist_on">До списку бажань у %1$s</string>
-    <string name="featured_action_wishlisted">У списку бажаного</string>
-    <string name="featured_action_get_demo">Отримати демо</string>
-    <string name="featured_action_in_library">У бібліотеці</string>
-    <string name="featured_action_failed">Не вдалося виконати в застосунку — відкривається сторінка крамниці</string>
-    <string name="featured_action_preorder">Передзамовити</string>
-    <string name="featured_action_preorder_on">Передзамовити у %1$s</string>
-    <string name="featured_action_buy">Придбати</string>
-    <string name="featured_action_buy_on">Придбати у %1$s</string>
-    <string name="featured_action_notify">Сповістити мене</string>
-    <string name="featured_action_visit">Докладніше</string>
-    <string name="featured_status_coming_soon_title">Незабаром</string>
-    <string name="featured_status_coming_soon_body">Додайте до списку бажань, щоб отримати сповіщення про вихід</string>
-    <string name="featured_status_early_access_title">Ранній доступ</string>
-    <string name="featured_status_early_access_body">Уже доступно в ранньому доступі</string>
-    <string name="featured_status_preorder_title">Передзамовити зараз</string>
-    <string name="featured_status_preorder_body">Передзамовте, щоб бути готовим до виходу</string>
-    <string name="featured_status_out_now_title">Уже вийшло</string>
-    <string name="featured_status_out_now_body">Доступно зараз</string>
     <string name="tab_recommended">Рекомендовані</string>
     <string name="gog_rec_empty">Додайте або пограйте в ігри, щоб отримати рекомендації GOG на основі вашої бібліотеки.</string>
     <!-- Steam achievements -->
@@ -2812,10 +2788,6 @@
     <string name="xr_open_composite_toggle">Сумісність зі SteamVR (OpenVR)</string>
     <string name="xr_open_composite_toggle_desc">Запускає ігри, створені для SteamVR, через OpenComposite. Увімкніть, якщо гра повідомляє, що SteamVR не запущено, або залишається пласкою з увімкненим VR-режимом.</string>
     <string name="xr_render_scale">Масштаб рендерингу VR</string>
-    <string name="settings_info_boot_ads_title">Спонсорські екрани завантаження</string>
-    <string name="settings_info_boot_ads_subtitle">Якщо залишити це увімкненим, ви підтримаєте розробку GameNative. Це ніколи не сповільнює запуск ігор і жодним чином на вас не впливає.</string>
-    <string name="settings_info_boot_recs_title">Рекомендації ігор на екранах завантаження</string>
-    <string name="settings_info_boot_recs_subtitle">Показувати гру, яка може вам сподобатися, під час запуску, якщо немає картки спонсора.</string>
     <string name="settings_interface_verbose_boot_title">Докладний прогрес запуску</string>
     <string name="settings_interface_verbose_boot_subtitle">Показувати поточний крок і реальний прогрес під час запуску контейнера</string>
     <string name="boot_progress_preparing">Підготовка контейнера</string>
@@ -2838,18 +2810,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">компонент %1$s</string>
     <string name="boot_progress_core_driver">основний драйвер %1$s</string>
-    <string name="boot_rec_badge">Рекомендовано для вас</string>
-    <string name="boot_ad_close_cd">Закрити цю картку</string>
-    <string name="boot_ad_sheet_title_sponsored">Про спонсорські картки</string>
-    <string name="boot_ad_sheet_title_rec">Про рекомендації</string>
-    <string name="boot_ad_sheet_body_sponsored">Спонсорські картки допомагають фінансувати роботу над GameNative на повну ставку. Це можна змінити будь-коли в Налаштуваннях.</string>
-    <string name="boot_ad_sheet_body_rec">Рекомендації добираються за іграми, у які ви граєте. Це можна змінити будь-коли в Налаштуваннях.</string>
-    <string name="boot_ad_close_one">Закрити цю</string>
-    <string name="boot_ad_turn_off_sponsored">Вимкнути спонсорські картки</string>
-    <string name="boot_ad_turn_off_rec">Вимкнути рекомендації</string>
-    <string name="boot_ad_not_now">Не зараз</string>
-    <string name="boot_quiz_win_default">Правильно!</string>
-    <string name="boot_quiz_lose_default">Правильна відповідь: %1$s</string>
     <string name="gyro_aiming">Гіроскопічне прицілювання</string>
     <string name="gyro_settings_title">Налаштування гіроскопа</string>
     <string name="gyro_section_output">Вивід і рух</string>

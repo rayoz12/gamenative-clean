@@ -21,13 +21,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -168,30 +164,6 @@ internal fun RecommendedGameScreen(
                     .align(Alignment.BottomStart)
                     .padding(16.dp),
             ) {
-                if (game.isFeatured) {
-                    Row(
-                        modifier = Modifier
-                            .padding(bottom = 8.dp)
-                            .clip(PluviaTheme.shape(8.dp))
-                            .background(FeaturedAmber)
-                            .padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Star,
-                            contentDescription = null,
-                            tint = Color.Black,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.featured_badge),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black,
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
-                    }
-                }
                 Text(
                     text = game.name,
                     style = MaterialTheme.typography.headlineMedium,
@@ -321,53 +293,8 @@ internal fun RecommendedGameScreen(
                 }
             }
 
-            if (game.isFeatured) {
-                // Status callout (e.g. "Coming Soon")
-                featuredStatusText(game.featuredStatus)?.let { (titleRes, bodyRes) ->
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = FeaturedAmber.copy(alpha = 0.12f),
-                        ),
-                        shape = PluviaTheme.shape(12.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Notifications,
-                                contentDescription = null,
-                                tint = FeaturedAmber,
-                                modifier = Modifier.size(24.dp),
-                            )
-                            Column(modifier = Modifier.padding(start = 12.dp)) {
-                                Text(
-                                    text = stringResource(titleRes),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    text = stringResource(bodyRes),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                }
-
-                // Featured actions (wishlist / pre-order / etc.)
-                game.featuredCtas.forEachIndexed { index, action ->
-                    FeaturedCtaButton(
-                        action = action,
-                        focusRequester = firstActionFocusRequester.takeIf { index == 0 },
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            } else {
-                // Buy button
+            // Buy button
+            run {
                 val buyInteractionSource = remember { MutableInteractionSource() }
                 Button(
                     interactionSource = buyInteractionSource,
@@ -395,24 +322,6 @@ internal fun RecommendedGameScreen(
                         },
                         modifier = Modifier.padding(start = 8.dp),
                         fontWeight = FontWeight.SemiBold,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Support message
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                    ),
-                    shape = PluviaTheme.shape(12.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.recommended_support_message),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(12.dp),
                     )
                 }
             }
@@ -458,17 +367,6 @@ internal fun RecommendedGameScreen(
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
-}
-
-private val FeaturedAmber = Color(0xFFFFC107)
-
-/** Maps a featured status to a localized (title, body) callout, or null for none. */
-private fun featuredStatusText(status: String?): Pair<Int, Int>? = when (status?.uppercase()) {
-    "COMING_SOON" -> R.string.featured_status_coming_soon_title to R.string.featured_status_coming_soon_body
-    "EARLY_ACCESS" -> R.string.featured_status_early_access_title to R.string.featured_status_early_access_body
-    "PREORDER_OPEN" -> R.string.featured_status_preorder_title to R.string.featured_status_preorder_body
-    "OUT_NOW" -> R.string.featured_status_out_now_title to R.string.featured_status_out_now_body
-    else -> null
 }
 
 private fun formatReleaseDate(raw: String): String? = try {
