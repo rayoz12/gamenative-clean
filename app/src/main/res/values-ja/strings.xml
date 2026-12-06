@@ -3094,7 +3094,6 @@
     <string name="rec_teaser_title">あなたのデバイスに合うゲームを発見</string>
     <string name="rec_teaser_subtitle">タップしてチェック</string>
     <string name="settings_interface_show_recommendations_title">ゲームのおすすめを表示</string>
-    <string name="settings_interface_show_recommendations_subtitle">パーソナライズされたおすすめを表示します。オンのままにすると GameNative の支援につながります。</string>
     <string name="settings_interface_show_hidden_games_title">非表示のゲームを既定で表示</string>
     <string name="settings_interface_show_hidden_games_subtitle">オフにしない限り、非表示の Steam と GOG のゲームが表示されます。「非表示の Steam」コレクションを選ぶと、非表示の Steam ゲームが常に表示されます。</string>
 

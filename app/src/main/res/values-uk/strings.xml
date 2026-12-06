@@ -2053,7 +2053,6 @@
     <string name="review_mostly_negative">Переважно негативні</string>
     <string name="review_overwhelmingly_negative">Надзвичайно негативні</string>
     <string name="settings_interface_show_recommendations_title">Показувати рекомендації ігор</string>
-    <string name="settings_interface_show_recommendations_subtitle">Показує персональні рекомендації. Залишивши це ввімкненим, ви допомагаєте підтримати GameNative.</string>
     <string name="settings_interface_library_tabs_title">Вкладки бібліотеки</string>
     <string name="settings_interface_library_tabs_subtitle">Виберіть, які вкладки магазинів показувати в бібліотеці.</string>
     <string name="settings_interface_library_tabs_none">Немає вкладок магазинів</string>
