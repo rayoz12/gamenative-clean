@@ -1299,8 +1299,6 @@
     <!-- PluviaMain: Crash & Support -->
     <string name="main_recent_crash_title">最近應用程式當機</string>
     <string name="main_recent_crash_message">若能了解您最近遇到的問題, 將有助於我們改善應用程式.\n您可在應用程式設定中檢視並匯出最近的崩潰日誌, 將其附加至專案原始碼儲存庫的 Github Issue中\nGithub 原始碼儲存庫的連結亦位於設定頁面內</string>
-    <string name="main_share">分享</string>
-    <string name="main_share_text">試試 GameNative - 在 Android 上暢玩您的 PC Steam 遊戲，完整支援雲端存檔！\nhttps://gamenative.app\n加入社群：https://discord.gg/2hKv4VfZfE</string>
 
     <!-- PluviaMain: Game Launch -->
     <string name="main_downloading_steam">正在下載 Steam...</string>
@@ -1765,7 +1763,6 @@
     <string name="recommended_badge">推薦</string>
     <string name="recommended_buy_button">在 GOG 購買</string>
     <string name="rec_buy_with_price">%1$s · 在 GOG 購買</string>
-    <string name="recommended_support_message">透過此連結購買，我們會獲得佣金。</string>
     <string name="recommended_about_heading">關於本遊戲</string>
     <string name="recommended_review_count">基於 %1$s 則評價</string>
     <string name="library_store_media_page">第 %1$d 項，共 %2$d 項</string>
@@ -2506,27 +2503,6 @@
     <string name="rec_teaser_subtitle">點按查看</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">贊助</string>
-    <string name="featured_action_wishlist">願望清單</string>
-    <string name="featured_action_wishlist_on">在 %1$s 加入願望清單</string>
-    <string name="featured_action_wishlisted">已加入願望清單</string>
-    <string name="featured_action_get_demo">取得試玩版</string>
-    <string name="featured_action_in_library">已在收藏庫中</string>
-    <string name="featured_action_failed">無法在應用程式內完成，正在開啟商店頁面</string>
-    <string name="featured_action_preorder">預購</string>
-    <string name="featured_action_preorder_on">在 %1$s 預購</string>
-    <string name="featured_action_buy">購買</string>
-    <string name="featured_action_buy_on">在 %1$s 購買</string>
-    <string name="featured_action_notify">提醒我</string>
-    <string name="featured_action_visit">了解更多</string>
-    <string name="featured_status_coming_soon_title">即將推出</string>
-    <string name="featured_status_coming_soon_body">立即加入願望清單，發售時第一時間收到通知</string>
-    <string name="featured_status_early_access_title">搶先體驗</string>
-    <string name="featured_status_early_access_body">搶先體驗現已推出</string>
-    <string name="featured_status_preorder_title">立即預購</string>
-    <string name="featured_status_preorder_body">預購以在發售時做好準備</string>
-    <string name="featured_status_out_now_title">現已推出</string>
-    <string name="featured_status_out_now_body">現在可用</string>
     <string name="tab_recommended">推薦</string>
     <string name="gog_rec_empty">新增或試玩一些遊戲，即可根據你的遊戲庫獲得 GOG 推薦。</string>
     <!-- Steam achievements -->
@@ -2807,10 +2783,6 @@
     <string name="xr_open_composite_toggle">SteamVR (OpenVR) 相容</string>
     <string name="xr_open_composite_toggle_desc">透過 OpenComposite 執行為 SteamVR 開發的遊戲。若遊戲提示 SteamVR 未執行，或開啟 VR 模式後仍為平面顯示，請開啟此項。</string>
     <string name="xr_render_scale">VR 算繪比例</string>
-    <string name="settings_info_boot_ads_title">贊助載入畫面</string>
-    <string name="settings_info_boot_ads_subtitle">保持開啟有助於支持 GameNative 的開發。它絕不會拖慢遊戲啟動，也不會以任何方式影響你。</string>
-    <string name="settings_info_boot_recs_title">在載入畫面顯示遊戲推薦</string>
-    <string name="settings_info_boot_recs_subtitle">沒有贊助商卡片時，在遊戲啟動期間顯示你可能喜歡的遊戲。</string>
     <string name="settings_interface_verbose_boot_title">詳細啟動進度</string>
     <string name="settings_interface_verbose_boot_subtitle">在容器啟動時顯示目前步驟和實際進度列</string>
     <string name="boot_progress_preparing">正在準備容器</string>
@@ -2833,18 +2805,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">元件 %1$s</string>
     <string name="boot_progress_core_driver">核心驅動程式 %1$s</string>
-    <string name="boot_rec_badge">為你推薦</string>
-    <string name="boot_ad_close_cd">關閉此卡片</string>
-    <string name="boot_ad_sheet_title_sponsored">關於贊助卡片</string>
-    <string name="boot_ad_sheet_title_rec">關於推薦</string>
-    <string name="boot_ad_sheet_body_sponsored">贊助卡片有助於支持 GameNative 的全職開發。你可以隨時在設定中更改。</string>
-    <string name="boot_ad_sheet_body_rec">推薦內容依你玩過的遊戲挑選。你可以隨時在設定中更改。</string>
-    <string name="boot_ad_close_one">關閉這一個</string>
-    <string name="boot_ad_turn_off_sponsored">關閉贊助卡片</string>
-    <string name="boot_ad_turn_off_rec">關閉推薦</string>
-    <string name="boot_ad_not_now">暫不</string>
-    <string name="boot_quiz_win_default">答對了！</string>
-    <string name="boot_quiz_lose_default">正確答案是 %1$s</string>
     <string name="gyro_aiming">陀螺儀瞄準</string>
     <string name="gyro_settings_title">陀螺儀設定</string>
     <string name="gyro_section_output">輸出與動作</string>

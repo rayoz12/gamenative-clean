@@ -32,8 +32,8 @@ The main patterns to remove are:
 | House recommendation card | `BootAd.kt` (`recommendationCard`, `pickBootCard`) | When no sponsor is eligible, a GOG recommendation card can render on the boot splash. | PR #2 removes. |
 | Ad videos and prefetch | `BootAdRepository.prefetchVideos` | Downloads advertiser video files to the app cache and rotates campaign art. | PR #2 removes. |
 | Gamified ad quizzes | `BootAdItem.questions`, `BootQuizCard` | Sponsor quiz cards with advertiser copy and CTA links. | PR #2 removes. |
-| Sponsored "featured" campaigns | `data/Featured.kt`, `data/RecommendationRepository.kt`, `ui/screen/library/RecommendedTabPane.kt` | Server-driven campaigns with `campaignId`, actions, start/end windows, build flavors, and CTA types. Rendered as the first Discover items and sometimes the library hero. | PR #2 stops rendering them and removes tracking; model cleanup remains. |
-| Featured CTA clicks | `ui/screen/library/FeaturedCtaButton.kt` | "Wishlist", "Get demo", "Buy", "Pre-order", etc. The code explicitly treats plain-link CTAs as **billable clicks** and records conversions even when usage analytics is off. | PR #2 removes affiliate/tracking; campaign model cleanup remains. |
+| Sponsored "featured" campaigns | `data/Featured.kt`, `data/RecommendationRepository.kt`, `ui/screen/library/RecommendedTabPane.kt` | Server-driven campaigns with `campaignId`, actions, start/end windows, build flavors, and CTA types. Rendered as the first Discover items and sometimes the library hero. | PR #2 stops rendering them; PR #7 deletes the model and UI. |
+| Featured CTA clicks | `ui/screen/library/FeaturedCtaButton.kt` | "Wishlist", "Get demo", "Buy", "Pre-order", etc. The code explicitly treats plain-link CTAs as **billable clicks** and records conversions even when usage analytics is off. | PR #2 removes affiliate/tracking; PR #7 deletes the CTA component. |
 | Boot ad defaults | `PrefManager.bootScreenAdsEnabled` | Ads are opt-out, not opt-in. | PR #2 removes. |
 
 No third-party AdMob/AppLovin SDK was found. The advertising is first-party, delivered by
@@ -87,9 +87,10 @@ attribution.
 | FEX code page upload | `utils/FexCodePages.kt`, `api/CodePageApi.kt` | Uploads pages/blocks for game images and the game's program-file list. | PR #5 removes. |
 | Shader cache upload | `shadercache/FossilizeManager.kt` | Uploads recorded `.foz` shader databases through signed URLs. Metadata includes app version, GPU, driver, and display server. Runs after a session. | PR #5 removes uploads; downloads and replay stay. |
 | Support/AI report upload | `api/DebugReportApi.kt`, `ui/screen/support/SupportReportSubmitter.kt` | Uploads logs, logcat, performance files, and report text to `relay.gamenative.app` for support/AI help. | PR #4 removes the AI relay; PR #3 removes account support. |
-| GOG recommendation seeds | `data/gog/GogSeedCollector.kt`, `GogRecommendationsRepository.kt` | Sends owned/played game IDs/titles to GOG's recommendations API, optionally with a GOG `user_id`, to build recommendations. | PR #2 removes affiliate; data-sharing decision still needed. |
-| Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
+| GOG recommendation seeds | `data/gog/GogSeedCollector.kt`, `GogRecommendationsRepository.kt` | Sends owned/played game IDs/titles to GOG's recommendations API, optionally with a GOG `user_id`, to build recommendations. | PR #2 removes affiliate; PR #7 makes it opt-in and off by default. Identifiers are only sent after explicit consent. |
+| Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use; PR #7 gates the fetch on the opt-in and ignores promotional fields. |
 | Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 removes community browsing/sharing UI; local and DeckThemes store themes stay. |
+| Startup shader-cache check | `PluviaApp.kt`, `shadercache/FossilizeManager.kt`, `PrefManager.sharedShaderCache` | On every start, when `sharedShaderCache` is true (default **true**), checks `api.gamenative.app/v1/shadercache` for pools for every installed game, sending game ids. | PR #7 defaults it to **false**; explicit opt-in and per-install downloads stay. |
 
 ## 6. Accounts, money, and dark patterns
 
@@ -121,7 +122,49 @@ attribution.
 | Steam token in HTTP cookie | `SteamWishlistService.webAttributedAdd` | Sends the Steam access token in a Cookie header for wishlist attribution. | PR #2 deletes. |
 | Steam refresh token in prefix | `utils/SteamTokenLogin.kt` | Writes a Steam-compatible refresh-token copy into `config.vdf`/`local.vdf` for the headed Steam client. | Keep for headed Steam, but treat as sensitive. |
 | Steam host token seal | `utils/SteamHostAuth.kt` | Obfuscates the refresh token with an FNV-based stream key for the headless host, not real encryption. | Review; local-only but weak. |
-| Device attestation | `PlayIntegrity.warmUp`, `PrefManager.keyAttestationAvailable` | Device/app integrity checks used by the GameNative account/backend. | Needs review; keep only if required for store/account safety, never analytics. |
+| Play Integrity gate | `utils/PlayIntegrity.kt`, `PrefManager.playIntegrityAvailable` | Requests a Google Play Integrity token bound to a SHA-256 hash of the exact request body, using `CLOUD_PROJECT_NUMBER`, and sends it as `X-Integrity-Token`. Proves the request came from the Play-distributed binary on a device that passes Google's integrity checks. Tokens are prefetched at app start, cached in a `StandardIntegrityTokenProvider`, and retried/backed off. | PR #7 removes. |
+| Hardware key attestation fallback | `utils/KeyAttestationHelper.kt`, `PrefManager.keyAttestationAvailable` | Fetches a nonce from `https://api.gamenative.app/api/attestation/nonce`, generates a StrongBox/TEE-backed EC key in Android Keystore with the nonce as the attestation challenge, then sends `nonce` + `attestationChain` in request bodies. Used when no Play Integrity token was available. | PR #7 removes. |
+| Signing-certificate claim | `utils/SigningCertificate.kt` | Reads this APK's own signing certificate at runtime and adds `signingCertSha256` to request bodies so the server can reject repackaged builds. Self-reported and only meaningful next to a real attestation signal. | PR #7 removes. |
+
+### What the attestation was for
+
+It was not user authentication or store-account security. It was a server-side gate for the
+GameNative-hosted API (`api.gamenative.app`): compatibility data, known/best container configs,
+shared shader-cache pools, and recommendation/hero data. The backend could verify that a request
+came from an official, unmodified GameNative build on a genuine Android device and refuse
+unofficial, patched, emulated, or replayed clients. The removed source files carried explicit
+legal threats against spoofing the token, attestation chain, or signing-certificate claim, which
+shows the intent was license/tamper enforcement, not protecting the user.
+
+What it did **not** do:
+
+- It did not authenticate Steam/Epic/GOG/Amazon logins; those still go directly to each store.
+- It did not protect local saves, credentials, or containers.
+- It was not needed for offline use or normal game launching.
+
+Privacy cost: it tied ordinary API requests to Google Play/device identity, required Play
+Services, and collected a hardware-backed device attestation chain plus the app's signing
+certificate. For a local-first fork that is unnecessary off-device identity infrastructure, so
+PR #7 deletes it and stops sending `X-Integrity-Token`, `signingCertSha256`, `nonce`, or
+`attestationChain`.
+
+Caveat: removing the client does not remove any server-side enforcement. Checked against the
+live API on 2026-12-06 with no integrity token, signing-certificate hash, nonce, or attestation
+chain:
+
+| Endpoint | Result |
+|---|---|
+| `POST /api/game-compat` | **200** — compatibility data still returned |
+| `POST /api/best-config` | **200** — known/best configs still returned |
+| `POST /api/games/hero` | **200** — recommendations still returned |
+| `POST /v1/shadercache/pools` | **403** `integrity_required` — official builds only |
+
+So removing attestation does **not** break compatibility data, known configs, or recommendations
+for debug/self-signed builds today. The shared shader-cache service is the one endpoint that
+actually enforces the gate; that is why PR #7 defaults `sharedShaderCache` to **false**. If a
+user enables it, pool checks/downloads will fail with 403 and the app should fall back to local
+shader caching, which still works. The server could tighten other endpoints later, so this table
+is an observation, not a guarantee.
 
 ## 9. Other manipulative or nagging behavior
 
@@ -129,7 +172,8 @@ attribution.
   scheduled re-showing. This is a consent gate, but the "teaser" presentation is
   engagement-driven.
 - `RecommendationRepository`/`LibraryViewModel` show a hero recommendation on the library
-  screen and a Discover tab. `showRecommendations` defaults to **true**.
+  screen and a Discover tab. `showRecommendations` defaulted to **true**; PR #7 sets it to
+  **false**, hides the tab, and skips the fetch while off.
 - `SupportUpgradeDialog` combines support fair-use caps with paid-plan upsell.
 - `BootAd` campaigns use advertiser-written quiz copy such as "Faster than 81% of players"
   and store CTAs. This is gamified advertising.
@@ -201,4 +245,6 @@ lengths.
 | PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 (implemented) |
 | Local FEX code-cache install name mismatch | Follow-up fix needed |
 | Line-ending-sensitive Optimize test | Removed with Optimize (PR #3) |
-| GOG seed data sharing, device attestation | Needs an explicit decision |
+| Play Integrity, hardware key attestation, signing-certificate claim | PR #7 (implemented) |
+| Featured campaign/CTA code, startup shader check, automatic compat/stat prefetch | PR #7 (implemented) |
+| GOG seed data sharing | Opt-in only (PR #7); identifiers still sent after explicit consent |

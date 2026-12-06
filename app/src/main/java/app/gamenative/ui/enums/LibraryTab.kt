@@ -129,12 +129,18 @@ enum class LibraryTab(
         val visibleEntries: List<LibraryTab>
             get() = entries.toList()
 
+        /** The recommendation tab is only offered while recommendations are enabled. */
+        fun withRecommendationsEnabled(
+            tabs: List<LibraryTab>,
+            enabled: Boolean,
+        ): List<LibraryTab> = if (enabled) tabs else tabs.filterNot { it == RECOMMENDED }
+
         fun normalizeVisibleTabs(
             serialized: String,
             supportedTabs: List<LibraryTab> = visibleEntries,
         ): List<LibraryTab> {
             val supported = supportedTabs.distinct()
-            if (serialized.isBlank()) return supported
+            if (serialized.isBlank()) return supported.filterNot { it == RECOMMENDED }
 
             if (!serialized.startsWith(VISIBLE_TABS_PREFIX)) {
                 val hiddenTabs = serialized

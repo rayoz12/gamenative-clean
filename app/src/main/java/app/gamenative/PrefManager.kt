@@ -1436,7 +1436,7 @@ object PrefManager {
     // Show game recommendations in library
     private val SHOW_RECOMMENDATIONS = booleanPreferencesKey("show_recommendations")
     var showRecommendations: Boolean
-        get() = getPref(SHOW_RECOMMENDATIONS, true)
+        get() = getPref(SHOW_RECOMMENDATIONS, false)
         set(value) {
             setPref(SHOW_RECOMMENDATIONS, value)
         }
@@ -1740,7 +1740,7 @@ object PrefManager {
     // auto-apply known config from BestConfigService on first container creation
     private val AUTO_APPLY_KNOWN_CONFIG = booleanPreferencesKey("auto_apply_known_config")
     var autoApplyKnownConfig: Boolean
-        get() = getPref(AUTO_APPLY_KNOWN_CONFIG, true)
+        get() = getPref(AUTO_APPLY_KNOWN_CONFIG, false)
         set(value) = setPref(AUTO_APPLY_KNOWN_CONFIG, value)
 
     // Game compatibility cache (JSON string)
@@ -1774,17 +1774,6 @@ object PrefManager {
         set(value) {
             setPref(GPU_GAME_STATS_CACHE, value)
         }
-
-    /* Security / Attestation */
-    private val KEY_ATTESTATION_AVAILABLE = booleanPreferencesKey("key_attestation_available")
-    var keyAttestationAvailable: Boolean
-        get() = getPref(KEY_ATTESTATION_AVAILABLE, false)
-        set(value) = setPref(KEY_ATTESTATION_AVAILABLE, value)
-
-    private val PLAY_INTEGRITY_AVAILABLE = booleanPreferencesKey("play_integrity_available")
-    var playIntegrityAvailable: Boolean
-        get() = getPref(PLAY_INTEGRITY_AVAILABLE, false)
-        set(value) = setPref(PLAY_INTEGRITY_AVAILABLE, value)
 
     private val GOG_AMAZON_PATH_MIGRATED = booleanPreferencesKey("gog_amazon_path_migrated")
     var gogAmazonPathMigrated: Boolean
@@ -1915,6 +1904,6 @@ object PrefManager {
     // Downloads and replays shared shader pools; the fork never records or uploads this device's shaders.
     private val SHARED_SHADER_CACHE = booleanPreferencesKey("shared_shader_cache")
     var sharedShaderCache: Boolean
-        get() = getPref(SHARED_SHADER_CACHE, true)
+        get() = getPref(SHARED_SHADER_CACHE, false)
         set(value) { setPref(SHARED_SHADER_CACHE, value) }
 }

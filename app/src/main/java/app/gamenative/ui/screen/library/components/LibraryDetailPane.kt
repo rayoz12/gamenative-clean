@@ -55,12 +55,8 @@ internal fun LibraryDetailPane(
                 mutableStateOf<RecommendedGame?>(null)
             }
             LaunchedEffect(libraryItem.recommendedGameId) {
-                game = if (libraryItem.isFeatured) {
-                    RecommendationRepository.getFeaturedGame(context, libraryItem.recommendedGameId)
-                } else {
-                    GogRecommendationsRepository.getRecommendedGame(libraryItem.recommendedGameId)
-                        ?: RecommendationRepository.getCurrentRecommendation(context)
-                }
+                game = GogRecommendationsRepository.getRecommendedGame(libraryItem.recommendedGameId)
+                    ?: RecommendationRepository.getCurrentRecommendation(context)
             }
             game?.let { rec ->
                 RecommendedGameScreen(

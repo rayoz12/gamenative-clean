@@ -1319,8 +1319,6 @@
 	<!-- PluviaMain: Crash & Support -->
 	<string name="main_recent_crash_title">Crash recent</string>
 	<string name="main_recent_crash_message">Ne pare rău!\nAr fi util să știm ce problemă ai întâmpinat.\nPoți vizualiza și exporta cel mai recent crash log din setările aplicației și îl poți atașa ca issue pe Github în repository-ul proiectului.\nLinkul către repo este tot în setări!</string>
-	<string name="main_share">Distribuie</string>
-	<string name="main_share_text">Descoperă GameNative - joacă jocurile tale Steam pe PC pe Android, cu suport complet pentru salvări în cloud!\nhttps://gamenative.app\nAlătură-te comunității: https://discord.gg/2hKv4VfZfE</string>
 	<string name="main_downloading_entry">Se descarcă %s</string>
 
 	<!-- PluviaMain: Game Launch -->
@@ -1764,7 +1762,6 @@
     <string name="recommended_badge">Recomandat</string>
     <string name="recommended_buy_button">Cumpără pe GOG</string>
     <string name="rec_buy_with_price">%1$s · Cumpără pe GOG</string>
-    <string name="recommended_support_message">Primim un comision pentru achizițiile efectuate prin acest link.</string>
     <string name="recommended_about_heading">Despre acest joc</string>
     <string name="recommended_review_count">Pe baza a %1$s recenzii</string>
     <string name="library_store_media_page">%1$d din %2$d</string>
@@ -2464,27 +2461,6 @@
     <string name="rec_teaser_subtitle">Atinge pentru a arunca o privire</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Sponsorizat</string>
-    <string name="featured_action_wishlist">Listă de dorințe</string>
-    <string name="featured_action_wishlist_on">Adaugă în listă pe %1$s</string>
-    <string name="featured_action_wishlisted">În lista de dorințe</string>
-    <string name="featured_action_get_demo">Obține demo-ul</string>
-    <string name="featured_action_in_library">În bibliotecă</string>
-    <string name="featured_action_failed">Nu s-a putut finaliza în aplicație – se deschide pagina magazinului</string>
-    <string name="featured_action_preorder">Precomandă</string>
-    <string name="featured_action_preorder_on">Precomandă pe %1$s</string>
-    <string name="featured_action_buy">Cumpără</string>
-    <string name="featured_action_buy_on">Cumpără pe %1$s</string>
-    <string name="featured_action_notify">Anunță-mă</string>
-    <string name="featured_action_visit">Află mai multe</string>
-    <string name="featured_status_coming_soon_title">În curând</string>
-    <string name="featured_status_coming_soon_body">Adaugă în lista de dorințe ca să fii anunțat la lansare</string>
-    <string name="featured_status_early_access_title">Acces timpuriu</string>
-    <string name="featured_status_early_access_body">Disponibil acum în acces timpuriu</string>
-    <string name="featured_status_preorder_title">Precomandă acum</string>
-    <string name="featured_status_preorder_body">Precomandă ca să fii pregătit la lansare</string>
-    <string name="featured_status_out_now_title">Disponibil acum</string>
-    <string name="featured_status_out_now_body">Acum disponibil</string>
     <string name="tab_recommended">Recomandate</string>
     <string name="gog_rec_empty">Adaugă sau joacă câteva jocuri pentru a primi recomandări GOG pe baza bibliotecii tale.</string>
     <!-- Steam achievements -->
@@ -2771,10 +2747,6 @@
     <string name="xr_open_composite_toggle">Compatibilitate SteamVR (OpenVR)</string>
     <string name="xr_open_composite_toggle_desc">Direcționează jocurile create pentru SteamVR prin OpenComposite. Activează dacă jocul spune că SteamVR nu rulează sau rămâne plat cu modul VR pornit.</string>
     <string name="xr_render_scale">Scară de randare VR</string>
-    <string name="settings_info_boot_ads_title">Ecrane de încărcare sponsorizate</string>
-    <string name="settings_info_boot_ads_subtitle">Păstrarea acestei opțiuni activate ajută la susținerea dezvoltării GameNative. Nu încetinește niciodată pornirea jocurilor și nu te afectează în niciun fel.</string>
-    <string name="settings_info_boot_recs_title">Recomandări de jocuri pe ecranele de încărcare</string>
-    <string name="settings_info_boot_recs_subtitle">Afișează un joc care ți-ar putea plăcea în timp ce un joc pornește, când nu există un card sponsor.</string>
     <string name="settings_interface_verbose_boot_title">Progres detaliat la pornire</string>
     <string name="settings_interface_verbose_boot_subtitle">Afișează pasul curent și o bară de progres reală în timpul pornirii unui container</string>
     <string name="boot_progress_preparing">Se pregătește containerul</string>
@@ -2797,18 +2769,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">componentă %1$s</string>
     <string name="boot_progress_core_driver">driver de bază %1$s</string>
-    <string name="boot_rec_badge">Recomandat pentru tine</string>
-    <string name="boot_ad_close_cd">Închide acest card</string>
-    <string name="boot_ad_sheet_title_sponsored">Despre cardurile sponsorizate</string>
-    <string name="boot_ad_sheet_title_rec">Despre recomandări</string>
-    <string name="boot_ad_sheet_body_sponsored">Cardurile sponsorizate ajută la finanțarea muncii cu normă întreagă la GameNative. Poți schimba asta oricând din Setări.</string>
-    <string name="boot_ad_sheet_body_rec">Recomandările sunt alese în funcție de jocurile pe care le joci. Poți schimba asta oricând din Setări.</string>
-    <string name="boot_ad_close_one">Închide acesta</string>
-    <string name="boot_ad_turn_off_sponsored">Dezactivează cardurile sponsorizate</string>
-    <string name="boot_ad_turn_off_rec">Dezactivează recomandările</string>
-    <string name="boot_ad_not_now">Nu acum</string>
-    <string name="boot_quiz_win_default">Corect!</string>
-    <string name="boot_quiz_lose_default">Răspunsul era %1$s</string>
     <string name="gyro_aiming">Țintire giroscopică</string>
     <string name="gyro_settings_title">Setări giroscop</string>
     <string name="gyro_section_output">Ieșire și mișcare</string>
