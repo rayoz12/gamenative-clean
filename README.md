@@ -13,9 +13,9 @@ Fork of [GameNative](https://github.com/utkarshdalal/GameNative) with ads, track
 - Hidden Steam wishlist automation and UTM tracking
 - Membership, billing, checkout, and supporter/donor UI
 
-Risk: sponsored placements took over the screen, reported impressions and dwell time, and could decide what the library recommended. Affiliate wrappers and click IDs let the app earn money from the user's store click. The hidden wishlist automation injected the user's Steam session token into a hidden WebView, which exposed credentials and did something in the user's store account that the user did not ask for.
+Risk: paid placements and affiliate links made money from the user's store traffic. The hidden wishlist automation used the logged-in Steam session to create a tracked visit.
 
-Moral issue: GameNative is GPL-3.0, so sponsorships and paid support are legal. The objection is not the license, and donations or sponsorship by themselves are not the problem. The problem is selling placement and attention inside an app built on upstream open-source work and community contributions: paid campaigns and affiliate clicks become the revenue source, and paid placement can decide what "recommended" means. This fork keeps the GPL and attribution and removes paid placement, affiliate links, and sponsor inventory.
+Moral issue: store links were wrapped in affiliate URLs and click IDs, so the app got paid for purchases the user would have made anyway. That is the same behavior Honey was criticized for: inserting its own affiliate attribution into someone else's purchase and taking the commission. The GPL allows paid support; it does not require turning the user's shopping into ad inventory.
 
 **Tracking and uploads**
 
@@ -27,7 +27,7 @@ Moral issue: GameNative is GPL-3.0, so sponsorships and paid support are legal. 
 - HTML5 session telemetry
 - Optimize event uploads
 
-Risk: analytics and uploads sent game names, device model, GPU, session length, and error data off the device. Conversion tracking still fired when the analytics switch was off, so the switch did not stop network telemetry. That data could be retained or joined with other records, and none of it was needed to launch a game.
+Risk: game names, device model, GPU, session length, and error data left the device. Conversion tracking still ran with analytics off, so the switch did not stop network telemetry.
 
 **Accounts, AI, and paid features**
 
@@ -36,7 +36,7 @@ Risk: analytics and uploads sent game names, device model, GPU, session length, 
 - Paid Optimize tuning
 - Account-gated community themes and account-backed support
 
-Risk: a GameNative account tied access to a remote identity and service. If the service or account was lost, gated features stopped working. AI help and support uploads sent logs, file lists, and system details to a remote service, and could apply config or file changes that were hard to review. Paid tiers put feature access behind payment and added pressure to upgrade.
+Risk: features depended on a remote account and stopped working if it was lost. AI and support uploads sent logs and file lists out, and could change configs or files.
 
 **Device attestation**
 
@@ -45,7 +45,7 @@ Risk: a GameNative account tied access to a remote identity and service. If the 
 - Signing certificate fingerprinting
 - `X-Integrity-Token`, `signingCertSha256`, `nonce`, and `attestationChain`
 
-Risk: the app sent a hardware-backed attestation chain and signing certificate to the API, linking requests to the device and Google Play. It required Play Services and official signing keys, so self-built or modified builds could be blocked by the server. Users could not inspect or opt out, and the backend could change enforcement at any time.
+Risk: requests were tied to the device and Google Play. Self-built or modified builds could be blocked by the server, with no user opt-out.
 
 **Defaults changed**
 
@@ -54,7 +54,7 @@ Risk: the app sent a hardware-backed attestation chain and signing certificate t
 - Known-config apply: off by default
 - Shader-cache startup check: off by default
 
-Risk: opt-out defaults shared data before the user made a choice. Recommendations defaulted to on and sent play history and game identifiers to GOG; automatic compatibility and stat prefetches sent game and device data during library loads; known-config auto-apply changed container settings without review; shader-cache checks contacted a server at startup.
+Risk: opt-out defaults shared data before the user chose. Recommendations, compatibility requests, and stat prefetches sent game and device data; known-config apply and startup shader checks ran without asking.
 
 ## Kept
 
