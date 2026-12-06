@@ -113,8 +113,11 @@ follow-up, not a behavioral change.
   native libraries, and the ARM64 emulator image is rejected on x86_64.
 - Full `:app:testModernDebugUnitTest` has one pre-existing failure:
   `OptimizeCyberpunkSettingsTest.theDevicesFileTakesEachShapeAndSkipsWhatIsAlreadyLow`
-  (expected length 1778, got 1718). Reproduced on upstream `master` without
-  fork changes; not caused by this fork.
+  (expected length 1778, got 1718). It is a CRLF/LF-sensitive assertion:
+  `core.autocrlf=true` checks the fixture out with CRLF while the applier writes
+  the declared `UTF8UnixLF` encoding. Reproduced on upstream `master` without
+  fork changes; passes on LF checkouts/CI. See section 11 of
+  `QUESTIONABLE_PRACTICES.md`.
 - Shader-cache download/replay was not exercised with a fresh install in this
   pass; the setting and upload removal were verified. Re-check the download
   path after PR 3 removes the support-account dependencies it shares.
@@ -122,7 +125,7 @@ follow-up, not a behavioral change.
   compiler writes `...-0000000000000000.new`, while the installer only matches
   `...-0000000000000000`, so the cache is treated as missing and deleted. The
   capture, merge, and compile steps all succeed (P3R: 590,943 blocks, exit 0).
-  See the FEX subsection in `QUESTIONABLE_PRACTICES.md`.
+  See section 11 of `QUESTIONABLE_PRACTICES.md`.
 
 ## Next work
 
