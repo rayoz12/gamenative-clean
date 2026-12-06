@@ -2913,7 +2913,6 @@
     <string name="rec_teaser_title">Cihazınıza uygun oyunlar keşfedin</string>
     <string name="rec_teaser_subtitle">Bakmak için dokunun</string>
     <string name="settings_interface_show_recommendations_title">Oyun önerilerini göster</string>
-    <string name="settings_interface_show_recommendations_subtitle">Kişiselleştirilmiş önerileri gösterir. Bunu açık tutmak GameNative’i destekler.</string>
     <string name="settings_interface_show_hidden_games_title">Gizli oyunları varsayılan olarak göster</string>
     <string name="settings_interface_show_hidden_games_subtitle">Bunu kapatmadıkça gizli Steam ve GOG oyunları görünür kalır. Gizli Steam koleksiyonunu seçmek gizli Steam oyunlarını her zaman gösterir.</string>
     <string name="hltb_main_story">Ana hikâye</string>
