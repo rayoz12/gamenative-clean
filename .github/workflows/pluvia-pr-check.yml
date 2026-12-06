@@ -2,7 +2,7 @@ name: Pull Request build check
 
 on:
   pull_request:
-    branches: [ "clean", "master" ]
+    branches: [ "rayoz12", "master" ]
     paths-ignore:
       - '**.md'
       - '.gitignore'

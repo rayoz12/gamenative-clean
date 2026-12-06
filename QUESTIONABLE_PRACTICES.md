@@ -1,10 +1,10 @@
 # Questionable practices in upstream GameNative
 
-Status: inventory for the `clean` fork. This is not a legal finding; it is a list of
+Status: inventory for the `rayoz12` fork. This is not a legal finding; it is a list of
 behaviors that conflict with this fork's privacy and no-monetization principles.
 
-`master` tracks upstream. `clean` is the fork integration branch. Status below refers
-to work targeting `clean`.
+`master` tracks upstream. `rayoz12` is the fork integration branch. Status below refers
+to work targeting `rayoz12`.
 
 ## Short version
 

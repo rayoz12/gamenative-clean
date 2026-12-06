@@ -17,35 +17,30 @@ If a plan conflicts with `FORK_PRINCIPLES.md`, the principles win.
 
 - `master` tracks `utkarshdalal/GameNative:master` exactly. Never commit fork
   changes there.
-- `clean` is the fork integration branch. All feature PRs target `clean`.
-- Feature branches are created from `clean`.
+- `rayoz12` is the fork integration branch. All feature PRs target `rayoz12`.
+- Feature branches are created from `rayoz12`.
 - `origin` is `rayoz12/gamenative-clean`; `upstream` is
   `utkarshdalal/GameNative`.
 
 Current refs:
 
 ```text
-master                   41de9fdb  (upstream)
-clean                    8c585eca  (plan PR 5 merged via GitHub PR #4)
-pr-4-remove-ai-help      5cbe9c94  (plan PR 4, GitHub PR #5, pending merge)
-pr-3-remove-accounts      c7b0624c  (plan PR 3, GitHub PR #6, pending merge)
-pr-5-remove-telemetry    f7b4c65b  (merged, kept for history)
-pr-2-remove-ads          aad08d23  (merged)
+master                   5b80eb0b  (upstream)
+rayoz12                  current   (fork integration branch)
 ```
 
 ## PR status
 
 - **Plan PR 1** — headed Steam default — **closed**. Not part of the fork.
 - **Plan PR 2** — boot-screen ads, affiliate links, UTM wishlist attribution,
-  campaign tracking — **merged** into `clean`.
-- **Plan PR 3** — remove the recommendations support hint — **merged** into
-  `clean` as `64692596` (GitHub PR #3).
-- **Plan PR 5** — telemetry and automatic uploads — **merged** into `clean` as
-  `8c585eca` (GitHub PR #4).
-- **Plan PR 4** — AI help — **implemented** on `pr-4-remove-ai-help` as
-  `5cbe9c94` (GitHub PR #5), pending merge into `clean`.
-- **Plan PR 3** — accounts, billing, and paid features — **implemented** on
-  `pr-3-remove-accounts` as `c7b0624c` (GitHub PR #6), pending merge into `clean`.
+  campaign tracking — **merged** (GitHub PR #2).
+- **Plan PR 3** — remove the recommendations support hint — **merged**
+  (GitHub PR #3).
+- **Plan PR 5** — telemetry and automatic uploads — **merged** (GitHub PR #4).
+- **Plan PR 4** — AI help — **merged** (GitHub PR #5).
+- **Plan PR 3** — accounts, billing, and paid features — **merged** (GitHub PR #6).
+- **Cleanup PR** — attestation, featured campaigns, and automatic data sharing —
+  **merged** (GitHub PR #7).
 - **Next: maintenance and the remaining open decisions in
   `QUESTIONABLE_PRACTICES.md`.**
 
