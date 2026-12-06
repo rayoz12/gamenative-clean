@@ -148,9 +148,23 @@ certificate. For a local-first fork that is unnecessary off-device identity infr
 PR #7 deletes it and stops sending `X-Integrity-Token`, `signingCertSha256`, `nonce`, or
 `attestationChain`.
 
-Caveat: removing the client does not remove any server-side enforcement. If the upstream API
-still requires attestation, a self-signed fork may be rejected regardless; that was already the
-likely outcome with a different signing key.
+Caveat: removing the client does not remove any server-side enforcement. Checked against the
+live API on 2026-12-06 with no integrity token, signing-certificate hash, nonce, or attestation
+chain:
+
+| Endpoint | Result |
+|---|---|
+| `POST /api/game-compat` | **200** — compatibility data still returned |
+| `POST /api/best-config` | **200** — known/best configs still returned |
+| `POST /api/games/hero` | **200** — recommendations still returned |
+| `POST /v1/shadercache/pools` | **403** `integrity_required` — official builds only |
+
+So removing attestation does **not** break compatibility data, known configs, or recommendations
+for debug/self-signed builds today. The shared shader-cache service is the one endpoint that
+actually enforces the gate; that is why PR #7 defaults `sharedShaderCache` to **false**. If a
+user enables it, pool checks/downloads will fail with 403 and the app should fall back to local
+shader caching, which still works. The server could tighten other endpoints later, so this table
+is an observation, not a guarantee.
 
 ## 9. Other manipulative or nagging behavior
 
