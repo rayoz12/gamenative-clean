@@ -27,7 +27,7 @@ Current refs at handoff:
 master                   41de9fdb  (upstream)
 clean                    61b9a66c  (merged PR #2 and PR #3; handoff commit)
 pr-2-remove-ads          aad08d23  (merged via PR #3)
-pr-5-remove-telemetry    <this branch, ready to commit/push>
+pr-5-remove-telemetry    3fc852c2  (PR #5, pending merge)
 ```
 
 ## PR status
@@ -40,8 +40,8 @@ pr-5-remove-telemetry    <this branch, ready to commit/push>
   recommendations setting — **merged** into `clean` as `64692596`.
   https://github.com/rayoz12/gamenative-clean/pull/3
 - **PR #5** — telemetry and automatic uploads — **implemented on
-  `pr-5-remove-telemetry`**, built, installed, and verified on the AYN Thor.
-  Not merged yet.
+  `pr-5-remove-telemetry` as `3fc852c2`**, built, installed, and verified on the
+  AYN Thor. Not merged yet.
 
 ## What PR #2 changed
 
