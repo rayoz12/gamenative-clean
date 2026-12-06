@@ -82,8 +82,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.gamenative.R
 import app.gamenative.runtime.requireWineRuntime
-import app.gamenative.optimize.OptimizeCards
-import app.gamenative.optimize.OptimizeController
 import app.gamenative.shadercache.FossilizeManager
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.util.SnackbarManager
@@ -198,7 +196,6 @@ import app.gamenative.utils.SteamTokenLogin
 import app.gamenative.enums.Marker
 import app.gamenative.utils.MarkerUtils
 import app.gamenative.utils.OpenALRedist
-import app.gamenative.utils.OptimizeState
 import app.gamenative.utils.PhysXLayout
 import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.VcSideBySide
@@ -625,10 +622,6 @@ fun XServerScreen(
         runCatching { windowActivity.start(context) }
         withContext(Dispatchers.IO) {
             runCatching { AppExitRecorder.markSessionStart(context, ContainerUtils.resolveGameName(appId)) }
-            // Only a launch with a step on trial needs its container read here.
-            if (OptimizeState.templateId != null) {
-                runCatching { ContainerUtils.getContainer(context, appId) }.getOrNull()?.let { OptimizeController.trialStarted(it) }
-            }
         }
     }
 
@@ -5771,14 +5764,8 @@ private fun exit(
         val fingerprint = CoroutineScope(Dispatchers.IO).async { SessionReport.crashFingerprintProperties(container, reason) }
         runBlocking { withTimeoutOrNull(200) { fingerprint.await() } }
     }.getOrNull().orEmpty()
-    val exitProperties = OptimizeController.exitProperties(
-        (frameRating?.context ?: PluviaApp.xServerView?.context)?.applicationContext, container, sessionProperties,
-    )
-    val optimizeContext = (frameRating?.context ?: PluviaApp.xServerView?.context)?.applicationContext
-    val judging = CoroutineScope(Dispatchers.IO).launch {
-        val run = SessionReport.recordRun(container, exitProperties)
-        val judged = OptimizeCards.withCard(exitProperties, OptimizeController.afterExit(optimizeContext, appId, container, exitProperties))
-        if (run != null && judged !== exitProperties) SessionReport.rewriteRun(run, judged)
+    CoroutineScope(Dispatchers.IO).launch {
+        SessionReport.recordRun(container, sessionProperties)
     }
     (frameRating?.context ?: PluviaApp.xServerView?.context)?.let { ctx -> runCatching { AppExitRecorder.markSessionEnd(ctx) } }
     runCatching { windowActivity.stop() }
@@ -5815,13 +5802,6 @@ private fun exit(
             runCatching { app.gamenative.utils.FexCodeCaches.afterSession(appContext, container, sessionLauncher) }
                 .onFailure { Timber.w(it, "Code cache compile could not start") }
             app.gamenative.utils.RuntimeCapture.removePlaced(container)
-        }
-    }
-    // A step judged a crash comes off now that Wine is down, not at the next launch.
-    optimizeContext?.let { appContext ->
-        CoroutineScope(Dispatchers.IO).launch {
-            judging.join()
-            OptimizeController.revertCrashed(appContext, container)
         }
     }
     GogGalaxyService.stop(blocking = false)

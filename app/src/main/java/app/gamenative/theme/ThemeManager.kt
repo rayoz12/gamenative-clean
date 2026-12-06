@@ -576,15 +576,12 @@ object ThemeManager {
         _themes.value.first { it.id == id }
     }
 
-    val isSignedIn: Boolean get() = PrefManager.gameNativeSignedIn.value
-
     private fun communityFailure(e: Throwable?, fallback: String): CommunityException = when (e) {
         is CommunityException -> e
         else -> CommunityException(fallback, e?.message)
     }
 
     private suspend fun <T> communityOp(name: String, fallback: String, needsAccount: Boolean, block: suspend () -> T): Result<T> {
-        if (needsAccount && !isSignedIn) return Result.failure(CommunityException("unauthorized"))
         val r = op(name, block)
         return r.exceptionOrNull()?.let { Result.failure(communityFailure(it, fallback)) } ?: r
     }

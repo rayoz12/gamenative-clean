@@ -1,6 +1,5 @@
 package app.gamenative.theme
 
-import app.gamenative.api.AccountApi
 import app.gamenative.api.GameNativeApi
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -239,21 +238,18 @@ class CommunityThemeClient(
         private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.let { it.longOrNull?.toInt() ?: it.doubleOrNull?.toInt() }
     }
 
-    /** OkHttp through the app's GameNative account session; [AccountApi.sendAuthorized] refreshes once on a 401. */
+    /** Anonymous OkHttp transport. Community browsing never sends account credentials. */
     object HttpTransport : Transport {
         override suspend fun send(request: Request): Response? {
-            val build: (okhttp3.Request.Builder) -> okhttp3.Request.Builder = { b ->
-                val body = request.body?.toRequestBody(request.contentType?.toMediaTypeOrNull())
-                b.url(request.url).method(request.method, body)
-            }
-            val read: (okhttp3.Response) -> Response = { resp ->
+            val body = request.body?.toRequestBody(request.contentType?.toMediaTypeOrNull())
+            val call = GameNativeApi.httpClient.newCall(
+                okhttp3.Request.Builder()
+                    .url(request.url)
+                    .method(request.method, body)
+                    .build(),
+            )
+            return call.execute().use { resp ->
                 Response(resp.code, readCapped(resp.body.byteStream(), request.maxResponseBytes))
-            }
-            fun plain(): Response = GameNativeApi.httpClient.newCall(build(okhttp3.Request.Builder()).build()).execute().use(read)
-            return when (request.auth) {
-                Auth.NONE -> plain()
-                Auth.REQUIRED -> AccountApi.sendAuthorized(build, read)
-                Auth.OPTIONAL -> AccountApi.sendAuthorized(build, read) ?: plain()
             }
         }
 

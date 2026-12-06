@@ -5,8 +5,6 @@ import android.os.Build
 import app.gamenative.BuildConfig
 import app.gamenative.filedetect.GameFileDetection
 import app.gamenative.html5.diag.Html5DebugRun
-import app.gamenative.ui.screen.support.SupportComponentApplier
-import app.gamenative.ui.screen.support.SupportPatchApplier
 import com.winlator.core.GPUInformation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -245,14 +243,6 @@ object DebugReportUtils {
             put("runParams", (runParams ?: DebugRunParams()).toJson())
             runCatching { GameFileDetection.properties(container) }.getOrNull()?.forEach { (key, value) ->
                 put(key, if (value is List<*>) JSONArray(value) else value)
-            }
-            val patchFile = SupportPatchApplier.appliedRecordFile(container)
-            if (patchFile.exists()) {
-                runCatching { JSONObject(patchFile.readText()) }.getOrNull()?.let { put("appliedPatch", it) }
-            }
-            val componentFile = SupportComponentApplier.appliedRecordFile(container)
-            if (componentFile.exists()) {
-                runCatching { JSONObject(componentFile.readText()) }.getOrNull()?.let { put("appliedComponent", it) }
             }
         }
     }

@@ -77,7 +77,7 @@ attribution.
 | Shader upload analytics | `shadercache/FossilizeManager.kt` | Sends `shader_cache_uploaded` when analytics is on. | PR #5 removes. |
 | HTML5 telemetry | `html5/host/Html5SessionTelemetry.kt` | Sends `game_exited` and runtime-switch events; some fields follow the analytics setting. | PR #5 removes. |
 | Device/GPU/power properties | `utils/SessionReport.kt` (`DeviceInfo`) | Registers model, GPU, power, and other device properties with PostHog. | PR #5 removes. |
-| Optimize server events | `optimize/OptimizeEvents.kt`, `OptimizeController.kt` | Batches game/profile/card events and a device block (`model`, `soc_model`, `gpu_name`, `device_id_hash`) to `/api/optimize/events`. | PR #5 removes. |
+| Optimize server events | `optimize/OptimizeEvents.kt`, `OptimizeController.kt` | Batches game/profile/card events and a device block (`model`, `soc_model`, `gpu_name`, `device_id_hash`) to `/api/optimize/events`. | PR #5 removed the event upload; PR #3 removes Optimize. |
 
 ## 5. Automatic uploads and data sharing
 
@@ -89,19 +89,19 @@ attribution.
 | Support/AI report upload | `api/DebugReportApi.kt`, `ui/screen/support/SupportReportSubmitter.kt` | Uploads logs, logcat, performance files, and report text to `relay.gamenative.app` for support/AI help. | PR #4 removes the AI relay; PR #3 removes account support. |
 | GOG recommendation seeds | `data/gog/GogSeedCollector.kt`, `GogRecommendationsRepository.kt` | Sends owned/played game IDs/titles to GOG's recommendations API, optionally with a GOG `user_id`, to build recommendations. | PR #2 removes affiliate; data-sharing decision still needed. |
 | Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
-| Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 planned. |
+| Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 removes community browsing/sharing UI; local and DeckThemes store themes stay. |
 
 ## 6. Accounts, money, and dark patterns
 
 | Practice | Where | What happens | Status |
 |---|---|---|---|
-| GameNative account | `api/AccountApi.kt`, `ui/component/dialog/AccountSignInDialog.kt`, `SettingsGroupGameNativeAccount.kt` | Device/QR sign-in, account profile, Discord link, plan management. | PR #3 planned. |
-| Membership plans | `billing/Membership.kt`, `PlayBilling.kt` | Paid tiers (`basic`/`pro`/`patron`), `GOLD` build flavor, Play Billing and RevenueCat. | PR #3 planned. |
-| Checkout and pending checkout | `api/PendingCheckout.kt`, `SupportUpgradeDialog.kt` | Creates guest/account checkout codes, polls them after the dialog closes, and persists them across restarts. | PR #3 planned. |
-| Support paywall/fair use | `ui/screen/support/SupportUpgradeDialog.kt` | Upgrade dialog for membership and support fair-use limits. | PR #3 planned. |
-| Donor/supporter surfaces | `SupportersDialog.kt`, `SupportersApi.kt`, `SupportersUtils.kt`, `ProfileDialog.kt`, `SystemMenu.kt` | Ko-fi supporter list and "Become a member" entry points. | PR #3 planned. |
+| GameNative account | `api/AccountApi.kt`, `ui/component/dialog/AccountSignInDialog.kt`, `SettingsGroupGameNativeAccount.kt` | Device/QR sign-in, account profile, Discord link, plan management. | PR #3 removes. |
+| Membership plans | `billing/Membership.kt`, `PlayBilling.kt` | Paid tiers (`basic`/`pro`/`patron`), `GOLD` build flavor, Play Billing and RevenueCat. | PR #3 removes. |
+| Checkout and pending checkout | `api/PendingCheckout.kt`, `SupportUpgradeDialog.kt` | Creates guest/account checkout codes, polls them after the dialog closes, and persists them across restarts. | PR #3 removes. |
+| Support paywall/fair use | `ui/screen/support/SupportUpgradeDialog.kt` | Upgrade dialog for membership and support fair-use limits. | PR #3 removes. |
+| Donor/supporter surfaces | `SupportersDialog.kt`, `SupportersApi.kt`, `SupportersUtils.kt`, `ProfileDialog.kt`, `SystemMenu.kt` | Ko-fi supporter list and "Become a member" entry points. | PR #3 removes. |
 | Post-game pitches | `MainViewModel.onGameFeedbackResolved`, `PluviaMain` | Low ratings trigger an AI-debug offer; five-star/long sessions trigger a membership pitch. Cooldowns and "warm pitch" logic. | PR #4 removes the AI offer; PR #3 removes the pitch. |
-| Account-gated themes | `ThemeManagerDialog.kt` | Community theme browsing requires a GameNative account. | PR #3 planned. |
+| Account-gated themes | `ThemeManagerDialog.kt` | Community theme browsing requires a GameNative account. | PR #3 removes. |
 | AI trial | `Membership.aiTrialOffered` / `aiTrialUsed`, `DebugPreRunDialog` | Free AI-help game tied to account/membership state. | PR #4 removes. |
 
 ## 7. AI help and support
@@ -109,7 +109,7 @@ attribution.
 | Practice | Where | What happens | Status |
 |---|---|---|---|
 | AI debug option/offers | `ui/enums/AppOptionMenuType.kt`, `BaseAppScreen.kt`, `MainViewModel.kt`, `GameOptionsPanel.kt` | Adds "AI debug run" to game options and offers it after short/failed sessions or low feedback. | PR #4 removes. |
-| AI support suggestions | `api/SupportSuggestion.kt`, `ui/screen/support/SupportSuggestion*` | Applies AI-suggested config changes and components. | PR #4 removes the parser/card; `SupportSuggestionApplier` stays for Optimize. |
+| AI support suggestions | `api/SupportSuggestion.kt`, `ui/screen/support/SupportSuggestion*` | Applies AI-suggested config changes and components. | PR #4 removed the parser/card; PR #3 removed the remaining applier with Optimize. |
 | AI pre-run/report dialogs | `ui/component/dialog/DebugPreRunDialog.kt`, `DebugReportDialog.kt`, `DebugReportUtils.kt` | Collects a debug run and uploads logs/report data for AI/support analysis. | PR #4 removes the AI dialogs/upload; the local report builder stays for support and HTML5 diagnostics. |
 | AI analytics | Former `PluviaMain` AI tracking helpers | Sent AI offer/debug events to PostHog. | PR #5 removes the analytics; PR #4 removes the remaining AI flow. |
 
@@ -162,7 +162,7 @@ destroys work. They are recorded so they get fixed instead of inherited.
 | Defect | Where | What happens | Status |
 |---|---|---|---|
 | FEX cache install name mismatch | `utils/FexCodeCaches.kt` (`compile()` install loop) | The offline compiler writes `staging/<image>-<fileid>-0000000000000000.new`, but the installer only matches names ending `-0000000000000000`. It skips the output, then the staging cleanup deletes it. The compile itself exits 0 and logs success. | Open; local cache produces no usable caches on `FEXCore 2611-gn-13`. |
-| Line-ending-sensitive test | `app/src/test/java/app/gamenative/optimize/OptimizeCyberpunkSettingsTest.kt` | `assertEquals(fixture.length - 2, after.length)` assumes the resource is checked out with LF. Under `core.autocrlf=true` the fixture has CRLF, the applier writes LF (the lever declares `UTF8UnixLF`), and the assertion fails by 60 bytes even though the edit is correct. The test measures the checkout, not the applier. | Open; passes on LF CI, fails in CRLF checkouts. |
+| Line-ending-sensitive test | `app/src/test/java/app/gamenative/optimize/OptimizeCyberpunkSettingsTest.kt` | `assertEquals(fixture.length - 2, after.length)` assumes the resource is checked out with LF. Under `core.autocrlf=true` the fixture has CRLF, the applier writes LF (the lever declares `UTF8UnixLF`), and the assertion fails by 60 bytes even though the edit is correct. The test measures the checkout, not the applier. | Removed with Optimize in PR #3. |
 
 ### FEX cache install details
 
@@ -196,9 +196,9 @@ lengths.
 | Area | PR |
 |---|---|
 | Boot ads, affiliate links, UTM wishlist attribution, campaign tracking | PR #2 |
-| GameNative accounts, billing, checkout, supporters, paid support | PR #3 |
+| GameNative accounts, billing, checkout, supporters, paid support | PR #3 (implemented) |
 | AI help/trial/support suggestions | PR #4 (implemented) |
 | PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 (implemented) |
 | Local FEX code-cache install name mismatch | Follow-up fix needed |
-| Line-ending-sensitive Optimize test | Follow-up fix needed |
+| Line-ending-sensitive Optimize test | Removed with Optimize (PR #3) |
 | GOG seed data sharing, device attestation | Needs an explicit decision |

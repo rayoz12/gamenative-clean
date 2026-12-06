@@ -29,8 +29,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 Timber.d("NotificationActionReceiver: Exit tapped, broadcasting EndProcess")
                 PluviaApp.events.emit(AndroidEvent.EndProcess)
             }
-            NotificationHelper.ACTION_SUPPORT_STOP -> SupportReplyWatchService.stop(context)
             NotificationHelper.ACTION_CANCEL_SAVE_UPLOAD -> SaveUploadService.cancel(context)
+
         }
     }
 }
