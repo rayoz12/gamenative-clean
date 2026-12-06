@@ -133,9 +133,6 @@ object FexCodeCaches {
             uncachedLauncher = null
             val container = launcher.container ?: return
             if (!FexCodeMaps.supportsCodeMaps(context, contentsManager, container)) return
-            if (PrefManager.fexCodeMapUploadEnabled) {
-                FexCodeMaps.writeSessionConfig(container, launcher.fexCorePreset, buildOf(context, container, launcher).second)
-            }
             // A prerequisite installer can run with other FEX settings; only the game's own start may judge the caches.
             if (!gameStart) return
             restoreHeldCaches(container)
@@ -146,13 +143,8 @@ object FexCodeCaches {
                 deleteCachesWhileOff(container, state)
             }
             if (changed) writeState(container, state)
-            if (PrefManager.fexCodeMapUploadEnabled) {
+            if (PrefManager.fexCodeCacheUseEnabled) {
                 captureLauncher = launcher
-                // Once per container, marked as the launch starts whatever happens in the session.
-                if (FexCodeMaps.runCountsEnabled() && FexCodeMaps.markFirstRunCountLaunch(container) && PrefManager.fexCodeCacheUseEnabled) {
-                    holdCaches(container)
-                    uncachedLauncher = launcher
-                }
             }
         } catch (e: Exception) {
             Timber.tag(TAG).w(e, "Code cache check before launch failed")
@@ -466,8 +458,6 @@ object FexCodeCaches {
                 Timber.tag(TAG).w(e, "Could not read code map ${file.name}")
             }
         }
-        addSentBlocks(container, images)
-
         val entries = imagesOf(state)
         val now = System.currentTimeMillis()
         mapsDir(container).mkdirs()
@@ -489,19 +479,6 @@ object FexCodeCaches {
         }
         files.forEach { it.delete() }
         Timber.tag(TAG).i("Merged ${files.size} code maps: ${images.size} images, $builtins Wine builtin images left out")
-    }
-
-    private fun addSentBlocks(container: Container, images: Map<Long, SessionImage>) {
-        val sent = FexCodeMaps.sentBlocksFile(container)
-        if (images.isEmpty() || !sent.isFile) return
-        runCatching {
-            val buf = ByteBuffer.wrap(sent.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
-            while (buf.remaining() >= FexCodeMaps.ENTRY_BYTES) {
-                val fileId = buf.long
-                val blockOffset = buf.int
-                images[fileId]?.offsets?.add(blockOffset)
-            }
-        }.onFailure { Timber.tag(TAG).w(it, "Could not read the uploaded-block ledger") }
     }
 
     /** The path in a library-load record: after the 12-byte entry and the 8-byte file id, up to the NUL. */
@@ -617,7 +594,7 @@ object FexCodeCaches {
             put("WINEDEBUG", "+err")
         }
         // The compiler takes CodeMapExtensions from Config.json, as the game does from the launch.
-        val unset = arrayOf("FEX_ENABLECODECACHINGWIP", "FEX_CODEMAPEXTENSIONS") + FexCodeMaps.captureOptions().keys
+        val unset = arrayOf("FEX_ENABLECODECACHINGWIP", "FEX_CODEMAPEXTENSIONS")
         val run = scope.async { launcher.execShellCommand("wine cmd /c $WIN_WORK_DIR\\compile.bat", true, env, unset) }
         var ended: String? = null
         var shown = 0
@@ -792,7 +769,6 @@ object FexCodeCaches {
         val env = FEXCorePresetManager.getEnvVars(context, launcher.fexCorePreset)
         launcher.envVars?.let { env.putAll(it) }
         for (name in env) CODEGEN_OPTIONS[name.uppercase(Locale.ROOT)]?.let { config[it] = env.get(name) }
-        if (FexCodeMaps.indirectBranchesEnabled()) config["CodeMapIndirectBranches"] = "1"
         // Caches are compiled without block markers: code in a cache was recorded by the session that
         // first translated it, so only newly translated code records and cached code costs nothing.
         val digest = MessageDigest.getInstance("SHA-256").digest(config.entries.joinToString(";").toByteArray())

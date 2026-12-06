@@ -16,7 +16,6 @@ import app.gamenative.db.dao.GOGGameDao
 import app.gamenative.events.AndroidEvent
 import app.gamenative.utils.LaunchSkip
 import app.gamenative.utils.Net
-import com.posthog.PostHog
 import com.winlator.container.Container
 import com.winlator.container.ContainerManager
 import com.winlator.core.FileUtils
@@ -59,39 +58,27 @@ import timber.log.Timber
  * Install: as the last step of a game install the game's pools are downloaded into app storage; the first launch
  * moves them into the container.
  * App start: one request asks which pools of the installed games are newer; nothing is downloaded.
- * Launch: the capture layer is installed per container as an implicit layer and records every
- * pipeline the game creates into a fresh session database, skipping entries already in the
- * downloaded pools or uploaded by this container since ([UploadedEntries]). Exit: new session databases are uploaded
- * and deleted. Before the next launch:
- * the merged pools are brought up to date if they are newer (only the part a pool gained is downloaded) and
- * fossilize-replay compiles the pipelines this container has not had on its driver yet (see [ReplayedPipelines]),
- * so the driver's disk cache is warm. The pipelines a session recorded were compiled by the game and are not replayed.
+ * Before launch: the merged pools are brought up to date if they are newer (only the part a pool gained is
+ * downloaded) and fossilize-replay compiles the pipelines this container has not had on its driver yet (see
+ * [ReplayedPipelines]), so the driver's disk cache is warm.
+ *
+ * The fork never records or uploads this device's shader pipelines; it only downloads shared pools.
  */
 object FossilizeManager {
     private const val TAG = "Fossilize"
 
-    private const val BUNDLED_LAYER_LIB = "libfossilize_layer.so"
-    private const val LAYER_LIB = "libVkLayer_fossilize.so"
     private const val REPLAY_BIN = "libfossilize_replay.so"
-    private const val LIB_RELATIVE_DIR = ".local/lib"
     private const val LAYER_RELATIVE_DIR = ".local/share/vulkan/implicit_layer.d"
     private const val MANIFEST_FILENAME = "VkLayer_fossilize.json"
-    private const val VERSION_FILENAME = ".fossilize_runtime_version"
-    private const val MANIFEST_LIBRARY_PATH = "../../../lib/$LAYER_LIB"
 
     private const val CACHE_RELATIVE_DIR = ".cache/fossilize"
     private const val RECORD_DIR = "record"
     private const val POOL_DIR = "pool"
     private const val REPLAYED_DIR = "replayed"
-    private const val UPLOADED_FILENAME = "uploaded.foz"
-    private const val FILTER_FILENAME = "application_filter.json"
     private const val LOCAL_POOL_FILENAME = "local.foz"
-    private const val SESSION_KEY_FILENAME = "key.json"
 
     private const val FOZ_HEADER_BYTES = 16L
-    private const val MAX_RETAINED_BYTES = 200L * 1024 * 1024
     private const val MAX_TRANSFER_BYTES = 256L * 1024 * 1024
-    private const val MAX_UPLOADED_BYTES = 100L * 1024 * 1024
     private const val START_CHECK_DELAY_MS = 10_000L
     private const val POOL_LOOKUP_TIMEOUT_MS = 6_000L
     private const val POOL_DOWNLOAD_TIMEOUT_MS = 3 * 60 * 1000L
@@ -100,12 +87,9 @@ object FossilizeManager {
     private const val CANCEL_POLL_MS = 250L
     private const val OUTPUT_TAIL_LINES = 20
 
-    private val FILTERED_APPLICATIONS = listOf("gamescope", "Xwayland")
-    private val FILTERED_ENGINES = listOf("mesa zink")
     private val PROGRESS_LINE = Regex("Overall (\\d+) / (\\d+)")
 
     private val launchWorkScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val uploadMutex = Mutex()
 
     // What the server last said about each pool this process asked about. A pool in checkedPools but not in
     // remotePools does not exist.
@@ -118,17 +102,11 @@ object FossilizeManager {
     private val stagedPoolDrops = ConcurrentHashMap<String, Int>()
     private val stagingLock = Any()
     private val replayedLock = Any()
-    private val uploadedLock = Any()
 
     // Pools an install staged in this process; their game's installed state may be written after the step.
     private val stagedThisProcess: MutableSet<ShaderPool> = ConcurrentHashMap.newKeySet()
 
-    @Volatile
-    private var activeSessionDir: File? = null
-
     private data class ReplayOutcome(val exitCode: Int, val timedOut: Boolean, val completed: Int, val total: Int, val tail: List<String>)
-
-    private data class RecordedSession(val key: ShaderCacheKey, val wrapper: String, val driver: String)
 
     private class ReplayDatabase(val id: String, val file: File, val entries: Long)
 
@@ -138,73 +116,13 @@ object FossilizeManager {
             container.containerVariant.equals(Container.BIONIC, ignoreCase = true) &&
             PrefManager.sharedShaderCache
 
-    /**
-     * Whether sessions of [container] are recorded and uploaded. Not for custom games: a pool is shared between the
-     * players of a store game, and a custom game has no such id (its pool is keyed by a hash of its exe). A custom game
-     * still downloads and replays a pool that exists for it.
-     */
-    private fun recordsSessions(container: Container?): Boolean =
-        container != null && isEnabled(container) && !ShaderCacheKey.isCustomGame(container)
-
     private fun cacheDir(container: Container) = File(container.rootDir, CACHE_RELATIVE_DIR)
     private fun recordDir(container: Container) = File(cacheDir(container), RECORD_DIR)
     private fun poolDir(container: Container) = File(cacheDir(container), POOL_DIR)
     private fun replayedDir(container: Container) = File(cacheDir(container), REPLAYED_DIR)
-    private fun uploadedFile(container: Container) = File(cacheDir(container), UPLOADED_FILENAME)
     private fun poolFile(container: Container, pool: ShaderPool) = File(poolDir(container), "${pool.fileName}.foz")
     private fun poolMetaFile(container: Container, pool: ShaderPool) = File(poolDir(container), "${pool.fileName}.json")
     private fun localPoolFile(container: Container) = File(poolDir(container), LOCAL_POOL_FILENAME)
-
-    @JvmStatic
-    fun ensureRuntimeInstalled(context: Context, container: Container): Boolean {
-        val source = File(context.applicationInfo.nativeLibraryDir, BUNDLED_LAYER_LIB)
-        if (!source.isFile) {
-            Timber.tag(TAG).i("%s not bundled; shader cache recording is off", BUNDLED_LAYER_LIB)
-            return false
-        }
-        val libFile = File(File(container.rootDir, LIB_RELATIVE_DIR), LAYER_LIB)
-        val layerDir = File(container.rootDir, LAYER_RELATIVE_DIR)
-        val manifestFile = File(layerDir, MANIFEST_FILENAME)
-        val versionFile = File(layerDir, VERSION_FILENAME)
-        val runtimeVersion = "${source.length()}-${source.lastModified()}"
-        val installed = versionFile.takeIf { it.isFile }?.let { runCatching { it.readText().trim() }.getOrNull() }
-        if (installed == runtimeVersion && libFile.isFile && manifestFile.isFile) return true
-        return try {
-            libFile.parentFile?.mkdirs()
-            layerDir.mkdirs()
-            source.inputStream().use { input -> libFile.outputStream().use { input.copyTo(it) } }
-            FileUtils.chmod(libFile, 0b111101101)
-            FileUtils.writeString(manifestFile, manifestJson())
-            FileUtils.writeString(versionFile, runtimeVersion)
-            Timber.tag(TAG).i("Installed Fossilize layer %s into %s", runtimeVersion, container.rootDir)
-            true
-        } catch (t: Throwable) {
-            Timber.tag(TAG).e(t, "Failed to install Fossilize layer")
-            false
-        }
-    }
-
-    private fun manifestJson(): String = JSONObject()
-        .put("file_format_version", "1.0.0")
-        .put(
-            "layer",
-            JSONObject()
-                .put("name", "VK_LAYER_fossilize")
-                .put("type", "GLOBAL")
-                .put("library_path", MANIFEST_LIBRARY_PATH)
-                .put("api_version", "1.4.303")
-                .put("implementation_version", "1")
-                .put("description", "Fossilize capture layer")
-                .put(
-                    "functions",
-                    JSONObject()
-                        .put("vkGetInstanceProcAddr", "VK_LAYER_fossilize_GetInstanceProcAddr")
-                        .put("vkGetDeviceProcAddr", "VK_LAYER_fossilize_GetDeviceProcAddr"),
-                )
-                .put("enable_environment", JSONObject().put("FOSSILIZE", "1"))
-                .put("disable_environment", JSONObject().put("DISABLE_FOSSILIZE", "1")),
-        )
-        .toString(2)
 
     @JvmStatic
     fun disableLayer(container: Container) {
@@ -216,57 +134,11 @@ object FossilizeManager {
     fun applyLaunchEnv(context: Context, container: Container?, envVars: EnvVars): Boolean {
         envVars.remove("FOSSILIZE")
         if (container == null) return false
-        if (!recordsSessions(container) || !ensureRuntimeInstalled(context, container)) {
-            disableLayer(container)
-            envVars.put("DISABLE_FOSSILIZE", "1")
-            // Recordings from when custom games were uploaded.
-            if (ShaderCacheKey.isCustomGame(container)) runCatching { recordDir(container).deleteRecursively() }
-            return false
-        }
-        return try {
-            val sessionDir = File(recordDir(container), "session-${System.currentTimeMillis()}")
-            sessionDir.mkdirs()
-            activeSessionDir = sessionDir
-            val key = ShaderCacheKey.of(container)
-            if (key != null) FileUtils.writeString(File(sessionDir, SESSION_KEY_FILENAME), sessionJson(key, container).toString())
-            envVars.remove("DISABLE_FOSSILIZE")
-            envVars.put("FOSSILIZE", "1")
-            envVars.put("FOSSILIZE_DUMP_PATH", File(sessionDir, "fossilize").absolutePath)
-            // The layer records nothing that is in these: the pools, and what this container uploaded since.
-            val readOnly = key?.pools.orEmpty().map { poolFile(container, it) }.filter { it.isFile }
-                .ifEmpty { listOf(localPoolFile(container)).filter { it.isFile } } +
-                listOf(uploadedFile(container)).filter { it.isFile }
-            if (readOnly.isNotEmpty()) envVars.put("FOSSILIZE_DUMP_PATH_READ_ONLY", readOnly.joinToString(":") { it.absolutePath })
-            envVars.put("FOSSILIZE_APPLICATION_INFO_FILTER_PATH", writeApplicationFilter(container).absolutePath)
-            val layerDir = File(container.rootDir, LAYER_RELATIVE_DIR).absolutePath
-            val layerPath = envVars.get("VK_LAYER_PATH")
-            if (layerPath.split(':').none { it == layerDir }) {
-                envVars.put("VK_LAYER_PATH", if (layerPath.isEmpty()) layerDir else "$layerPath:$layerDir")
-            }
-            Timber.tag(TAG).i("Recording into %s", sessionDir)
-            true
-        } catch (t: Throwable) {
-            Timber.tag(TAG).e(t, "Failed to arm Fossilize recording")
-            disableLayer(container)
-            envVars.remove("FOSSILIZE")
-            envVars.put("DISABLE_FOSSILIZE", "1")
-            false
-        }
-    }
-
-    private fun writeApplicationFilter(container: Container): File {
-        val file = File(cacheDir(container), FILTER_FILENAME)
-        val json = JSONObject()
-            .put("asset", "FossilizeApplicationInfoFilter")
-            .put("version", 1)
-            .put("blacklistedApplicationNames", JSONArray(FILTERED_APPLICATIONS))
-            .put("blacklistedEngineNames", JSONArray(FILTERED_ENGINES))
-            .toString(2)
-        if (!file.isFile || file.readText() != json) {
-            file.parentFile?.mkdirs()
-            FileUtils.writeString(file, json)
-        }
-        return file
+        // The fork downloads shared pools but never records or uploads this device's pipelines.
+        disableLayer(container)
+        envVars.put("DISABLE_FOSSILIZE", "1")
+        runCatching { recordDir(container).deleteRecursively() }
+        return false
     }
 
     /**
@@ -289,9 +161,6 @@ object FossilizeManager {
                 return
             }
             val pools = refreshPools(context, container, key, shouldStop, skipped).filterKeys { poolFile(container, it).isFile }
-            runCatching {
-                synchronized(uploadedLock) { UploadedEntries.prune(uploadedFile(container), pools.keys.map { poolFile(container, it) }) }
-            }.onFailure { Timber.tag(TAG).w(it, "Could not trim %s", UPLOADED_FILENAME) }
             val databases = pools.map { (pool, meta) ->
                 ReplayDatabase("${pool.game}/${pool.layer}|${meta.optLong("version")}", poolFile(container, pool), meta.optLong("entries"))
             }.ifEmpty {
@@ -818,24 +687,6 @@ object FossilizeManager {
             ReplayedPipelines.fold(replayedDir, driver)
             ReplayedPipelines.mark(replayedDir, driver, pipelines)
         }
-        if (PrefManager.usageAnalyticsEnabled) {
-            runCatching {
-                PostHog.capture(
-                    event = "shader_cache_replayed",
-                    properties = keyProperties(key) + mapOf(
-                        "pool_version" to databases.joinToString(",") { it.id },
-                        "driver" to driver,
-                        "new_pipelines" to newPipelines,
-                        "entries" to databases.sumOf { it.entries },
-                        "seconds" to seconds,
-                        "exit_code" to outcome.exitCode,
-                        "timed_out" to outcome.timedOut,
-                        "completed" to outcome.completed,
-                        "total" to outcome.total,
-                    ),
-                )
-            }
-        }
     }
 
     private fun runReplay(
@@ -915,144 +766,6 @@ object FossilizeManager {
         )
     }
 
-    /**
-     * Schedules the upload of the session databases recorded for [container] (see [ShaderCacheUploadWorker]); an
-     * uninstall waiting on [closeSyncKey] waits for a running upload. Never throws.
-     */
-    @JvmStatic
-    fun uploadPendingAsync(context: Context, container: Container, closeSyncKey: String?) {
-        activeSessionDir = null
-        if (!recordsSessions(container)) return
-        runCatching { ShaderCacheUploadWorker.enqueue(context.applicationContext, container.id, closeSyncKey) }
-            .onFailure { Timber.tag(TAG).w(it, "Could not schedule the shader cache upload") }
-    }
-
-    /** Uploads the recorded session databases of [container]. False when some are left for a later try. */
-    internal suspend fun uploadPending(context: Context, container: Container): Boolean {
-        if (!recordsSessions(container)) return true
-        return uploadMutex.withLock { uploadSessions(context, container) }
-    }
-
-    private suspend fun uploadSessions(context: Context, container: Container): Boolean {
-        var complete = true
-        val root = recordDir(container)
-        val active = activeSessionDir
-        val sessions = root.listFiles()?.filter { it.isDirectory && it != active }?.sortedBy { it.name }.orEmpty()
-        val uploaded = mutableMapOf<ShaderCacheKey, Pair<Int, Long>>()
-        upload@ for (session in sessions) {
-            val files = session.walkTopDown().filter { it.isFile && it.name.endsWith(".foz") }.sortedBy { it.lastModified() }.toList()
-            if (files.isEmpty()) continue
-            val recorded = readSession(session)
-            if (recorded == null) {
-                Timber.tag(TAG).i("Dropping %s: no shader cache key was recorded with it", session.name)
-                session.deleteRecursively()
-                continue
-            }
-            val key = recorded.key
-            if (recorded.driver.isNotEmpty()) {
-                // The game compiled these itself, on the driver the session ran with.
-                runCatching {
-                    val names = files.flatMapTo(HashSet()) { ReplayedPipelines.pipelineNames(it) }
-                    synchronized(replayedLock) { ReplayedPipelines.mark(replayedDir(container), recorded.driver, names) }
-                }.onFailure { Timber.tag(TAG).w(it, "Could not note the pipelines of %s", session.name) }
-            }
-            runCatching {
-                val (dxvk, vkd3d) = RecordedLayers.read(files)
-                ShaderCacheKey.recordObserved(container, recorded.wrapper, dxvk, vkd3d)
-            }.onFailure { Timber.tag(TAG).w(it, "Could not read the layer versions of %s", session.name) }
-            for (file in files) {
-                val size = file.length()
-                if (size <= FOZ_HEADER_BYTES || size > MAX_TRANSFER_BYTES) {
-                    if (size > MAX_TRANSFER_BYTES) Timber.tag(TAG).w("Dropping %s: %d bytes is over the upload limit", file.name, size)
-                    file.delete()
-                    continue
-                }
-                val sha256 = sha256(file)
-                val meta = ShaderCacheApi.UploadMeta(
-                    sha256 = sha256,
-                    size = size,
-                    appVersion = BuildConfig.VERSION_NAME,
-                    gpu = runCatching { GPUInformation.getRenderer(context) }.getOrDefault(""),
-                    driver = driverIdentity(container),
-                    displayServer = container.displayServer.orEmpty(),
-                )
-                when (val slot = ShaderCacheApi.beginUpload(key, meta)) {
-                    is ApiResult.Success -> {
-                        val put = SupportApi.uploadToSignedUrl(slot.data.putUrl, file, size, sha256)
-                        if (put !is ApiResult.Success) {
-                            complete = false
-                            break@upload
-                        }
-                        if (ShaderCacheApi.finishUpload(slot.data.key) !is ApiResult.Success) {
-                            complete = false
-                            break@upload
-                        }
-                        runCatching {
-                            synchronized(uploadedLock) { UploadedEntries.add(uploadedFile(container), file, MAX_UPLOADED_BYTES) }
-                        }.onFailure { Timber.tag(TAG).w(it, "Could not keep the entries of %s", file.name) }
-                        file.delete()
-                        val (count, bytes) = uploaded[key] ?: (0 to 0L)
-                        uploaded[key] = (count + 1) to (bytes + size)
-                    }
-                    is ApiResult.HttpError -> {
-                        if (slot.code == 413) {
-                            Timber.tag(TAG).w("Server refused %s (%d bytes) as too large", file.name, size)
-                            file.delete()
-                            continue
-                        }
-                        if (slot.code == 403) {
-                            Timber.tag(TAG).w("Server did not accept this install's integrity data; dropping %s", file.name)
-                            file.delete()
-                            continue
-                        }
-                        complete = false
-                        break@upload
-                    }
-                    is ApiResult.NetworkError -> {
-                        complete = false
-                        break@upload
-                    }
-                }
-            }
-        }
-        pruneEmptyDirs(root)
-        enforceRetentionCap(root)
-        for ((key, totals) in uploaded) {
-            Timber.tag(TAG).i("Uploaded %d shader databases (%d bytes) for %s", totals.first, totals.second, key)
-            if (PrefManager.usageAnalyticsEnabled) {
-                runCatching {
-                    PostHog.capture(
-                        event = "shader_cache_uploaded",
-                        properties = keyProperties(key) + mapOf("files" to totals.first, "bytes" to totals.second),
-                    )
-                }
-            }
-        }
-        return complete
-    }
-
-    private fun sessionJson(key: ShaderCacheKey, container: Container): JSONObject = JSONObject()
-        .put("game", key.game)
-        .put("dxvk", key.dxvk)
-        .put("vkd3d", key.vkd3d)
-        .put("wrapper", ShaderCacheKey.wrapperSignature(container))
-        .put("driver", driverIdentity(container))
-
-    private fun readSession(session: File): RecordedSession? = runCatching {
-        val json = JSONObject(File(session, SESSION_KEY_FILENAME).readText())
-        RecordedSession(
-            key = ShaderCacheKey(
-                game = json.getString("game"),
-                dxvk = json.optString("dxvk").ifEmpty { null },
-                vkd3d = json.optString("vkd3d").ifEmpty { null },
-            ),
-            wrapper = json.optString("wrapper"),
-            driver = json.optString("driver"),
-        )
-    }.getOrNull()
-
-    private fun keyProperties(key: ShaderCacheKey): Map<String, Any> =
-        mapOf("game" to key.game, "dxvk" to key.dxvk.orEmpty(), "vkd3d" to key.vkd3d.orEmpty())
 
     private fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -1067,25 +780,4 @@ object FossilizeManager {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private fun pruneEmptyDirs(root: File) {
-        val active = activeSessionDir
-        root.listFiles()
-            ?.filter { it.isDirectory && it != active && it.walkTopDown().none { f -> f.isFile && f.name.endsWith(".foz") } }
-            ?.forEach { it.deleteRecursively() }
-    }
-
-    private fun enforceRetentionCap(root: File) {
-        val active = activeSessionDir?.let { it.path + File.separator }
-        val files = root.walkTopDown()
-            .filter { it.isFile && it.name.endsWith(".foz") && (active == null || !it.path.startsWith(active)) }
-            .sortedBy { it.lastModified() }
-            .toMutableList()
-        var total = files.sumOf { it.length() }
-        while (total > MAX_RETAINED_BYTES && files.isNotEmpty()) {
-            val oldest = files.removeAt(0)
-            total -= oldest.length()
-            oldest.delete()
-        }
-        pruneEmptyDirs(root)
-    }
 }

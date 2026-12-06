@@ -503,7 +503,6 @@ object ContainerUtils {
         context: Context,
         appId: String,
         containerData: ContainerData,
-        switchTrigger: String = "container_dialog",
     ): Boolean {
         // BEFORE any mutation, to capture the TRUE prior runtime: applyToContainer overwrites containerVariant.
         val flipDirection: Html5SaveSyncService.FlipDirection? =
@@ -531,9 +530,6 @@ object ContainerUtils {
         val runtimeChanged = toRuntime != fromRuntime
         if (applied && (flipDirection != null || runtimeChanged)) {
             runtimeFlipEvent(appId)?.let { app.gamenative.PluviaApp.events.emit(it) }
-        }
-        if (runtimeChanged) {
-            app.gamenative.html5.host.Html5SessionTelemetry.captureRuntimeSwitched(appId, fromRuntime, toRuntime, switchTrigger)
         }
         return applied
     }

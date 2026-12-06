@@ -28,17 +28,6 @@ object ShaderCacheApi {
 
     data class PoolVersion(val version: Long, val size: Long, val entries: Long)
 
-    data class UploadSlot(val key: String, val putUrl: String)
-
-    data class UploadMeta(
-        val sha256: String,
-        val size: Long,
-        val appVersion: String,
-        val gpu: String,
-        val driver: String,
-        val displayServer: String,
-    )
-
     /** The most games one [checkPools] request may ask about. */
     const val MAX_CHECK_GAMES = 500
 
@@ -147,29 +136,6 @@ object ShaderCacheApi {
         val version = json.optString("engineVersion")
         return if (engine.isEmpty() || version.isEmpty()) null else "$engine-$version"
     }
-
-    suspend fun beginUpload(key: ShaderCacheKey, meta: UploadMeta): ApiResult<UploadSlot> {
-        val body = JSONObject()
-            .put("game", key.game)
-            .put("sha256", meta.sha256)
-            .put("size", meta.size)
-            .put("appVersion", meta.appVersion)
-            .put("gpu", meta.gpu)
-            .put("driver", meta.driver)
-            .put("displayServer", meta.displayServer)
-        key.dxvk?.let { body.put("dxvk", it) }
-        key.vkd3d?.let { body.put("vkd3d", it) }
-        val signed = sign(body)
-        return call("upload/begin") { it.url("$BASE_URL/upload/begin").signedPost(signed) }.map { raw ->
-            val json = JSONObject(raw.body)
-            UploadSlot(key = json.getString("key"), putUrl = json.getString("putUrl"))
-        }
-    }
-
-    suspend fun finishUpload(uploadKey: String): ApiResult<Unit> =
-        call("upload/done") {
-            it.url("$BASE_URL/upload/done").post(jsonBody(JSONObject().put("key", uploadKey)))
-        }.map { }
 
     private val JSON = "application/json".toMediaType()
 

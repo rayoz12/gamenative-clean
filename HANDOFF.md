@@ -25,8 +25,9 @@ Current refs at handoff:
 
 ```text
 master                   41de9fdb  (upstream)
-clean                    64692596  (merged PR #2 and PR #3; plus this handoff commit)
+clean                    61b9a66c  (merged PR #2 and PR #3; handoff commit)
 pr-2-remove-ads          aad08d23  (merged via PR #3)
+pr-5-remove-telemetry    <this branch, ready to commit/push>
 ```
 
 ## PR status
@@ -38,6 +39,9 @@ pr-2-remove-ads          aad08d23  (merged via PR #3)
 - **PR #3** — remove “Keeping this on helps support GameNative” from the
   recommendations setting — **merged** into `clean` as `64692596`.
   https://github.com/rayoz12/gamenative-clean/pull/3
+- **PR #5** — telemetry and automatic uploads — **implemented on
+  `pr-5-remove-telemetry`**, built, installed, and verified on the AYN Thor.
+  Not merged yet.
 
 ## What PR #2 changed
 
@@ -51,30 +55,56 @@ pr-2-remove-ads          aad08d23  (merged via PR #3)
 - Library hero ignores sponsored `featured` campaigns.
 - The static/GOG discovery feed remains, but is non-affiliate and untracked.
 
+## What PR #5 changed
+
+### Analytics
+
+- Removed the PostHog SDK dependency, build config fields, and CI secrets.
+- Deleted PostHog setup, super-properties, all direct captures, and the
+  `usageAnalyticsEnabled` preference plus Settings → Info toggle and strings.
+- Deleted `ConversionTracker` and the recommendation impression/tab tracking.
+- Deleted `Html5SessionTelemetry` (web `game_exited` and runtime-switch events);
+  local HTML5 session IDs are no longer created.
+- Removed `OptimizeEvents` and the `/api/optimize/events` batch upload.
+- Kept `DeviceInfo.exportProperties` for user-initiated local diagnostics.
+
+### Automatic uploads
+
+- FEX: removed code-map and code-page uploads; deleted `CodeMapApi`,
+  `CodePageApi`, and `FexCodePages`. FEX recording is now controlled by the
+  local code-cache setting (`fexCodeCacheUseEnabled`), not by an upload toggle.
+  The local on-device FEX code cache still works and is off by default.
+  Removed the “Upload FEX code data” toggle and its strings.
+- Shader cache: removed recording, uploads, `ShaderCacheUploadWorker`, and
+  `UploadedEntries`. Shared shader **downloads and replay remain**; the
+  setting is now “Download shader caches” and states that this device never
+  uploads shader data.
+- Added a CI grep guard in `.github/workflows/pluvia-pr-check.yml` so the
+  removed symbols cannot silently return.
+
+### FEX dead code note
+
+`FexCodeMaps.kt` still contains pure parsing/delta helpers that were only used
+by the removed upload path (and are still covered by `FexCodeMapsTest`). They
+are not called by the app. Removing them and trimming its tests is a mechanical
+follow-up, not a behavioral change.
+
 ## Device verification (AYN Thor, Android 13 / API 33)
 
-- Debug build installed. The existing signed app had a different signature, so
-  it was uninstalled first, which wiped app data. Debug reinstall succeeded.
-- Logged into Steam and installed **Emily is Away**.
-- Launched the game:
-  - boot splash showed only the normal GameNative logo/progress/tips;
-  - no sponsor card, no recommendation card, no ad UI;
-  - game reached its config window and main menu.
-- Settings → Interface confirmed:
-  - no boot-ads toggle;
-  - no boot-recommendations toggle;
-  - “Show game recommendations” now has no subtitle (PR #3 build).
-- No `BootAdTrace`, `boot_ad`, `anrdoezrs`, UTM, or affiliate log lines were
-  found in logcat.
-- Screen recording was deleted after review.
-
-Still visible and outside GitHub PR #2/#3 scope:
-
-- Membership upsell on app launch (“Become a member… From $5/month”) — Plan PR 3
-  (accounts/billing) work.
-- Recommendation disclosure: “we share the games you play with GOG” — privacy
-  decision still needed.
-- “Show game recommendations” is still on by default.
+- Installed the PR #5 debug APK over the existing app with `adb install -r`;
+  Steam login and the installed library were preserved.
+- Settings → Emulation shows **Use FEX code caches (experimental)** and no
+  “Upload FEX code data” toggle.
+- Settings → Performance shows **Download shader caches** with “This device
+  never uploads shader data”.
+- Settings → Info has no usage-analytics toggle.
+- Launched **Emily is Away**: boot splash and the game config window appeared.
+- Exited via the in-game quick menu.
+- No PostHog, conversion, Optimize-event, code-map, code-page, or shader-upload
+  log lines appeared. The stale `posthog-android-.xml` pref file kept its old
+  modification time, confirming the SDK no longer runs.
+- The short session triggered the existing AI-help prompt; that is Plan PR 4
+  scope, not a regression.
 
 ## Verification gaps
 
@@ -83,35 +113,38 @@ Still visible and outside GitHub PR #2/#3 scope:
 - Full `:app:testModernDebugUnitTest` has one pre-existing failure:
   `OptimizeCyberpunkSettingsTest.theDevicesFileTakesEachShapeAndSkipsWhatIsAlreadyLow`
   (expected length 1778, got 1718). Reproduced on upstream `master` without
-  fork changes; not caused by GitHub PR #2/#3.
-- GitHub PR #3 was compiled, built, installed, and visually checked. Full unit suite
-  was not rerun for that single string deletion.
+  fork changes; not caused by this fork.
+- Shader-cache download/replay was not exercised with a fresh install in this
+  pass; the setting and upload removal were verified. Re-check the download
+  path after PR 3 removes the support-account dependencies it shares.
 
 ## Next work
 
 Suggested order:
 
-1. **Plan PR 5 — telemetry** (largest): PostHog, `ConversionTracker`,
-   `OptimizeEvents` server batches, FEX code-map/page uploads, shader-cache
-   uploads, HTML5 telemetry, usage-analytics settings/prefs.
-2. **Plan PR 4 — AI help**: AI debug option/offers, AI trials, support suggestions,
-   debug pre-run/report flows.
-3. **Plan PR 3 — accounts and money**: GameNative account/sign-up, support account,
-   membership/plans, Play Billing/RevenueCat, checkout, `PendingCheckout`,
-   supporters/donations, post-game pitches. Split into 3a/3b because
-   `AccountApi` is still used by upload/support features until Plan PR 4/5 land.
+1. **Plan PR 4 — AI help**: AI debug option/offers, AI trials, support
+   suggestions, debug pre-run/report flows, and the `trackAiDebug` remnants.
+2. **Plan PR 3 — accounts and money**: GameNative account/sign-up, support
+   account, membership/plans, Play Billing/RevenueCat, checkout,
+   `PendingCheckout`, supporters/donations, post-game pitches. Split into
+   3a/3b because `AccountApi` is still used by upload/support features until
+   Plan PR 4/5 land.
+3. Optional FEX upload-helper deletion described above.
 
 Open decisions:
 
 - GOG recommendation sharing: remove, or keep opt-in with the current disclosure.
-- Shader-cache upload/sharing: remove automatic upload; decide whether any
-  explicit sharing remains.
 - Support/AI report upload: remove with account-backed support, or keep a
   user-initiated diagnostics export only.
 - Device attestation/Play Integrity: keep only if required for store/account
   safety; never for analytics.
 - Sponsored `featured` model/parsing cleanup: GitHub PR #2 stops rendering them; remove
   the dead model code in a follow-up.
+
+Resolved by PR #5:
+
+- FEX code maps: keep the local on-device cache, remove all uploads.
+- Shader caches: remove uploads, keep downloads/replay.
 
 ## Build and test commands
 
@@ -133,6 +166,24 @@ java -Xmx64m -classpath gradle/wrapper/gradle-wrapper.jar \
 ```
 
 `local.properties` points at the Homebrew Android SDK and is gitignored.
+
+## Device testing
+
+The AYN Thor is reachable over ADB (wireless debugging; reconnect with the port
+shown under Wireless debugging). The installed package is `app.gamenative`.
+
+```sh
+adb devices -l
+adb install -r app/build/outputs/apk/modern/debug/app-modern-debug.apk
+adb logcat -c
+adb shell am force-stop app.gamenative
+adb shell monkey -p app.gamenative -c android.intent.category.LAUNCHER 1
+adb logcat -d | grep -iE 'posthog|conversiontracker|optimize/events|code.?map|code.?page|shader_cache_uploaded|upload/(begin|done)'
+```
+
+The Thor has two displays; `screencap` captures the built-in screen. Wake it
+with `adb shell input keyevent KEYCODE_WAKEUP` if it is asleep. Use
+`KEYCODE_BUTTON_A` for the gamepad A button when driving the UI.
 
 ## Syncing master with upstream
 

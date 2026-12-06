@@ -83,7 +83,6 @@ class OptimizeGate {
         if (AccountApi.loadSignedInState()) {
             action()
         } else {
-            appId?.let { OptimizeController.signInRequired(it) }
             pending = action
         }
     }
