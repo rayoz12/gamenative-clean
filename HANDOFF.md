@@ -28,7 +28,7 @@ Current refs:
 master                   41de9fdb  (upstream)
 clean                    8c585eca  (plan PR 5 merged via GitHub PR #4)
 pr-4-remove-ai-help      5cbe9c94  (plan PR 4, GitHub PR #5, pending merge)
-pr-3-remove-accounts                (plan PR 3, pending commit/merge)
+pr-3-remove-accounts      c7b0624c  (plan PR 3, pending merge)
 pr-5-remove-telemetry    f7b4c65b  (merged, kept for history)
 pr-2-remove-ads          aad08d23  (merged)
 ```
