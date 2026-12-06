@@ -89,7 +89,6 @@ import app.gamenative.service.ubisoft.UbisoftAuthManager
 import app.gamenative.service.ubisoft.UbisoftConstants
 import app.gamenative.service.amazon.AmazonService
 import app.gamenative.theme.ThemeManager
-import com.posthog.PostHog
 import app.gamenative.ui.component.AchievementOverlay
 import app.gamenative.ui.component.ConnectionStatusBanner
 import app.gamenative.ui.component.GameInviteOverlay
@@ -97,7 +96,6 @@ import app.gamenative.service.epic.EpicService
 import app.gamenative.service.gog.GOGService
 import app.gamenative.api.AccountApi
 import app.gamenative.billing.Membership
-import app.gamenative.billing.PlayBilling
 import app.gamenative.api.DebugReportApi
 import app.gamenative.api.SupportApi
 import app.gamenative.ui.component.dialog.AccountSignInDialog
@@ -148,8 +146,6 @@ import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.DebugReportUtils
 import app.gamenative.utils.DebugRunParamsHolder
 import app.gamenative.utils.HardwareUtils
-import app.gamenative.utils.GameSessionId
-import app.gamenative.utils.SessionReport
 import app.gamenative.utils.PlatformAuthUtils
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.ManifestInstaller
@@ -340,57 +336,7 @@ private fun consumePendingSteamLoginError(context: Context) {
 
 private const val LAUNCH_PITCH_COOLDOWN_MS = 5 * 24 * 60 * 60 * 1000L
 
-private fun trackMembershipPrompt(event: String, trigger: String) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(
-            event = event,
-            properties = mapOf("trigger" to trigger),
-        )
-    }
-}
-
 private const val SUPPORT_PROMPT_SIGN_IN = "sign_in"
-
-private fun trackAiDebugOffer(event: String, appId: String, trigger: String) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(
-            event = event,
-            properties = mapOf(
-                "game_name" to ContainerUtils.resolveGameName(appId),
-                "game_store" to ContainerUtils.extractGameSourceFromContainerId(appId).name,
-                "trigger" to trigger,
-            ) + aiDebugContext(),
-        )
-    }
-}
-
-private fun aiDebugContext(): Map<String, Any> = mapOf(
-    "install_source" to if (PlayBilling.isPlayInstall()) "play" else "other",
-    "signed_in" to PrefManager.gameNativeSignedIn.value,
-    "plan" to Membership.aiPlan(),
-)
-
-fun trackAiDebug(event: String, properties: Map<String, Any> = emptyMap()) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(event = event, properties = properties + aiDebugContext())
-    }
-}
-
-private fun trackGameLaunched(context: Context, appId: String) {
-    val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
-    val gameName = ContainerUtils.resolveGameName(appId)
-    PostHog.capture(
-        event = "game_launched",
-        properties = mapOf(
-            "game_name" to gameName,
-            "game_store" to gameSource.name,
-            "key_attestation_available" to PrefManager.keyAttestationAvailable,
-            "play_integrity_available" to PrefManager.playIntegrityAvailable,
-            "session_uuid" to GameSessionId.newLaunch(),
-            "config_source" to SessionReport.launchConfigSource(context, appId),
-        ),
-    )
-}
 
 private fun CoroutineScope.markAppliedReported(context: Context, state: DebugReportDialogState) {
     if (state.phase != DebugReportDialogState.PHASE_COMPOSE && state.phase != DebugReportDialogState.PHASE_ERROR) return
@@ -405,7 +351,6 @@ private fun startDebugRun(
     setMessageDialogState: (MessageDialogState) -> Unit,
 ) {
     if (appId.isEmpty()) return
-    trackGameLaunched(context, appId)
     viewModel.setLaunchedAppId(appId)
     viewModel.setBootToContainer(false)
     viewModel.setTestGraphics(false)
@@ -571,7 +516,6 @@ fun PluviaMain(
             }
         } else {
             MainActivity.wasLaunchedViaExternalIntent = true
-            trackGameLaunched(context, resolvedAppId)
             viewModel.setLaunchedAppId(resolvedAppId)
             viewModel.setBootToContainer(false)
             scope.launch(Dispatchers.IO) {
@@ -868,7 +812,6 @@ fun PluviaMain(
                     val gameName = ContainerUtils.resolveGameName(event.appId)
                     PrefManager.lastWarmPitchTime = System.currentTimeMillis()
                     membershipPitchTrigger = event.trigger
-                    trackMembershipPrompt("membership_prompt_shown", event.trigger)
                     msgDialogState = MessageDialogState(
                         visible = true,
                         type = DialogType.SUPPORT,
@@ -901,10 +844,6 @@ fun PluviaMain(
                             AccountApi.loadSignedInState()
                             SupportApi.checkAvailability()
                         }
-                        trackAiDebug(
-                            "ai_debug_report_shown",
-                            mapOf("discord_linked" to PrefManager.discordRelayTokenPresent.value),
-                        )
                     }
                 }
 
@@ -933,7 +872,6 @@ fun PluviaMain(
                     aiDebugOfferAppId = event.appId
                     aiDebugOfferTrigger = event.trigger
                     AccountApi.loadSignedInState()
-                    trackAiDebugOffer("ai_debug_offer_shown", event.appId, event.trigger)
                     val offerMessage = context.getString(
                         R.string.debug_offer_message,
                         ContainerUtils.resolveGameName(event.appId),
@@ -1120,7 +1058,6 @@ fun PluviaMain(
 
         DialogType.SUPPORT -> {
             onConfirmClick = {
-                trackMembershipPrompt("membership_prompt_clicked", membershipPitchTrigger)
                 msgDialogState = MessageDialogState(visible = false)
                 membershipPlansVisible = true
             }
@@ -1537,7 +1474,6 @@ fun PluviaMain(
             onConfirmClick = {
                 setMessageDialogState(MessageDialogState(false))
                 if (aiDebugOfferAppId.isNotEmpty()) {
-                    trackAiDebugOffer("ai_debug_offer_accepted", aiDebugOfferAppId, aiDebugOfferTrigger)
                     SupportSession.clearRun(aiDebugOfferAppId)
                     debugPreRunAppId = aiDebugOfferAppId
                     debugPreRunOffline = viewModel.isOffline.value
@@ -1546,15 +1482,9 @@ fun PluviaMain(
             }
             onDismissClick = {
                 setMessageDialogState(MessageDialogState(false))
-                if (aiDebugOfferAppId.isNotEmpty()) {
-                    trackAiDebugOffer("ai_debug_offer_dismissed", aiDebugOfferAppId, aiDebugOfferTrigger)
-                }
             }
             onDismissRequest = {
                 setMessageDialogState(MessageDialogState(false))
-                if (aiDebugOfferAppId.isNotEmpty()) {
-                    trackAiDebugOffer("ai_debug_offer_dismissed", aiDebugOfferAppId, aiDebugOfferTrigger)
-                }
             }
         }
 
@@ -1778,10 +1708,6 @@ fun PluviaMain(
                 val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }
                     .joinToString("") { "%02x".format(it) }
                 PrefManager.discordOauthNonce = nonce
-                trackAiDebug(
-                    "ai_debug_discord_connect_clicked",
-                    mapOf("surface" to if (debugPaywallReason != null) "paywall" else "report"),
-                )
                 CustomTabsIntent.Builder()
                     .setShowTitle(true)
                     .build()
@@ -1840,7 +1766,6 @@ fun PluviaMain(
                     val logcatFile = DebugReportUtils.logcatFile(dir)
                     when (val result = DebugReportApi.submit(header, logFile, PrefManager.discordRelayToken, perfFile, logcatFile)) {
                         is DebugReportApi.SubmitResult.Success -> {
-                            trackAiDebug("ai_debug_report_result", mapOf("result" to "success", "path" to "discord"))
                             withContext(Dispatchers.IO) {
                                 DebugReportUtils.deleteReport(dir)
                                 SupportAppliedRun.recordReportedRun(context, current.appId, header)
@@ -1854,10 +1779,6 @@ fun PluviaMain(
                         is DebugReportApi.SubmitResult.Forbidden -> {
                             debugReportState = debugReportState.copy(visible = false)
                             val reason = result.reason.ifEmpty { "no_subscription" }
-                            trackAiDebug(
-                                "ai_debug_report_result",
-                                mapOf("result" to "forbidden", "reason" to reason, "path" to "discord"),
-                            )
                             if (reason == "not_linked" && !PrefManager.discordRelayTokenPresent.value) {
                                 debugPaywallReason = reason
                             } else {
@@ -1866,10 +1787,6 @@ fun PluviaMain(
                         }
 
                         is DebugReportApi.SubmitResult.Failure -> {
-                            trackAiDebug(
-                                "ai_debug_report_result",
-                                mapOf("result" to "failure", "reason" to result.message, "path" to "discord"),
-                            )
                             debugReportState = debugReportState.copy(phase = DebugReportDialogState.PHASE_ERROR)
                         }
                     }
@@ -1893,7 +1810,6 @@ fun PluviaMain(
                     val composeAgain = { debugReportState = debugReportState.copy(visible = true, phase = DebugReportDialogState.PHASE_COMPOSE) }
                     when (outcome) {
                         is SupportReportSubmitter.Outcome.Sent -> {
-                            trackAiDebug("ai_debug_report_result", mapOf("result" to "success", "path" to "app"))
                             withContext(Dispatchers.IO) {
                                 val dir = File(current.reportDir)
                                 val header = DebugReportUtils.readHeader(dir)
@@ -1913,10 +1829,6 @@ fun PluviaMain(
                             debugAccountPrompt = SUPPORT_PROMPT_SIGN_IN
                         }
                         is SupportReportSubmitter.Outcome.Forbidden -> {
-                            trackAiDebug(
-                                "ai_debug_report_result",
-                                mapOf("result" to "forbidden", "reason" to outcome.reason, "path" to "app"),
-                            )
                             composeAgain()
                             debugAccountPrompt = outcome.reason
                         }
@@ -1925,26 +1837,14 @@ fun PluviaMain(
                             SnackbarManager.show(context.getString(R.string.support_plan_pending))
                         }
                         SupportReportSubmitter.Outcome.LimitReached -> {
-                            trackAiDebug(
-                                "ai_debug_report_result",
-                                mapOf("result" to "failure", "reason" to SupportApi.REASON_FAIR_USE, "path" to "app"),
-                            )
                             composeAgain()
                             SnackbarManager.show(SupportReportSubmitter.limitReachedText(context))
                         }
                         SupportReportSubmitter.Outcome.RateLimited -> {
-                            trackAiDebug(
-                                "ai_debug_report_result",
-                                mapOf("result" to "failure", "reason" to SupportApi.REASON_RATE_LIMITED, "path" to "app"),
-                            )
                             debugReportState = debugReportState.copy(phase = DebugReportDialogState.PHASE_ERROR)
                             SnackbarManager.show(context.getString(R.string.support_problem_rate_limited))
                         }
                         is SupportReportSubmitter.Outcome.Failed -> {
-                            trackAiDebug(
-                                "ai_debug_report_result",
-                                mapOf("result" to "failure", "reason" to outcome.reason, "path" to "app"),
-                            )
                             debugReportState = debugReportState.copy(phase = DebugReportDialogState.PHASE_ERROR)
                         }
                     }
@@ -2114,7 +2014,6 @@ fun PluviaMain(
                         reason = reason,
                         hasDiscordToken = discordTokenPresent,
                         onSubscribe = {
-                            trackAiDebug("ai_debug_paywall_subscribe_clicked", mapOf("store" to "plans", "reason" to reason))
                             debugPaywallReason = null
                             membershipPlansVisible = true
                         },
@@ -2255,7 +2154,6 @@ fun PluviaMain(
                                 viewModel.setAnnoyingDialogShown(true)
                                 PrefManager.lastLaunchPitchTime = System.currentTimeMillis()
                                 membershipPitchTrigger = "launch"
-                                trackMembershipPrompt("membership_prompt_shown", "launch")
                                 msgDialogState = MessageDialogState(
                                     visible = true,
                                     type = DialogType.SUPPORT,
@@ -2270,7 +2168,6 @@ fun PluviaMain(
 
                     HomeScreen(
                         onClickPlay = { appId, asContainer ->
-                            trackGameLaunched(context, appId)
                             viewModel.setLaunchedAppId(appId)
                             viewModel.setBootToContainer(asContainer)
                             viewModel.setTestGraphics(false)
@@ -2311,7 +2208,6 @@ fun PluviaMain(
                             )
                         },
                         onPlayWithDiagnostics = { appId ->
-                            trackGameLaunched(context, appId)
                             viewModel.setLaunchedAppId(appId)
                             viewModel.setBootToContainer(false)
                             viewModel.setTestGraphics(false)

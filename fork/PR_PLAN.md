@@ -352,90 +352,87 @@ Remove the AI debug run option and automatic offers. This PR also removes the
 
 ---
 
-## PR 5 — Remove all telemetry
+## PR 5 — Remove telemetry and automatic uploads
+
+> **Status: implemented on `pr-5-remove-telemetry`.**
+>
+> This resolves the earlier contradiction in this plan: `FORK_PRINCIPLES.md`
+> wins, so automatic uploads are removed. FEX keeps its local on-device code
+> cache, and shader caches keep download/replay only.
 
 ### Scope
-Remove network telemetry (PostHog and conversion reporting) while keeping
-locally-used diagnostics. This is the key distinction:
 
-- **Remove:** anything that sends data off-device (PostHog capture/register,
-  conversion tracking, usage analytics).
-- **Keep:** local run files, crash fingerprints, and GPU/power metrics that are
-  only written to disk for user-initiated export or local Optimize tuning.
+Remove network telemetry and automatic uploads while keeping locally-used
+diagnostics and the local FEX code cache.
 
-### Exact code changes
+- **Remove:** PostHog and every direct capture, conversion/impression tracking,
+  usage-analytics settings, Optimize event batches, HTML5 telemetry, FEX
+  code-map/code-page uploads, and shader-cache recording/uploads.
+- **Keep:** local run files, crash fingerprints, GPU/power metrics used by
+  Optimize on-device, the local FEX code cache, and shared shader **downloads**
+  plus replay.
 
-1. `app/gamenative/PluviaApp.kt`
-   - Remove PostHog setup (~lines 154-183), `DeviceInfo.registerSuperProperties`,
-     `registerGpuSuperProperties`, `registerPowerSuperProperties`, and the
-     recommendation `\u0024set` capture.
-   - Keep `PlayIntegrity.warmUp` and `PowerManager.initialize`.
+### What changed
 
-2. `app/gamenative/MainActivity.kt`
-   - Remove the two `usageAnalyticsEnabled`-gated PostHog captures.
+1. **PostHog and usage analytics**
+   - Removed the `com.posthog:posthog-android` dependency, `POSTHOG_*` build
+     config fields, and CI credential injection.
+   - Deleted PostHog setup, super-properties, deep-link sanitization, and every
+     direct capture.
+   - Removed `PrefManager.usageAnalyticsEnabled`, the Settings → Info toggle,
+     and the related strings/translations.
+   - Deleted `ConversionTracker` and the recommendation tab/impression tracking
+     that used it.
+   - Deleted `Html5SessionTelemetry` and its call sites.
+   - Removed `OptimizeEvents` and `OptimizeApi.postEvents()`; Optimize keeps its
+     local state and server `next-rung`/`outcome` path until PR 3.
+   - Kept `DeviceInfo.exportProperties()` for user-initiated export.
 
-3. `app/gamenative/utils/ConversionTracker.kt`
-   - Make every public function a no-op now, and delete the file once no call
-     sites remain.
-   - There are 83 direct telemetry call sites; the no-op first, then mechanical
-     removal, is the safe order.
+2. **FEX code maps**
+   - Removed `CodeMapApi`, `CodePageApi`, and `FexCodePages`.
+   - Removed `FexCodeMaps.uploadAfterSession()` and the exit-path upload calls.
+   - `FexCodeMaps.captureEnabled()` now depends on
+     `PrefManager.fexCodeCacheUseEnabled`, not an upload switch.
+   - Removed the server-driven indirect-branch, extension, capture-option, and
+     managed-method settings; those paths are off.
+   - Removed the “Upload FEX code data” toggle and strings. The local “Use FEX
+     code caches (experimental)” toggle remains, off by default.
+   - Removed the sent-block merge from the local cache build.
 
-4. `app/gamenative/utils/SessionReport.kt`
-   - Keep `SessionReport` (local run files) and `DeviceInfo.exportProperties`
-     (used for user-initiated export).
-   - Remove `DeviceInfo.registerSuperProperties`, `registerGpuSuperProperties`,
-     `registerPowerSuperProperties`, and `registerAll` (PostHog).
+3. **Shader caches**
+   - Removed recording, upload sessions, `ShaderCacheUploadWorker`,
+     `UploadedEntries`, and the `ShaderCacheApi` upload endpoints.
+   - Kept `fetchPools`, `checkPools`, install-time downloads, replay, and the
+     shared-cache setting.
+   - The setting is now “Download shader caches” and states that this device
+     never uploads shader data.
 
-5. `app/gamenative/optimize/OptimizeEvents.kt`
-   - Remove the PostHog capture path. Keep local event recording used by Optimize.
+4. **Guardrail**
+   - `.github/workflows/pluvia-pr-check.yml` fails if the removed analytics or
+     upload symbols reappear in `app/src/main` or `app/build.gradle.kts`.
 
-6. `app/gamenative/powercontrol/metrics/*`
-   - Keep these: they feed local Optimize tuning and the performance HUD, and do
-     not send data off-device by themselves.
-   - Remove any PostHog/`ConversionTracker` usage from them if present.
+### Tests and verification
 
-7. `app/gamenative/html5/host/Html5SessionTelemetry.kt`
-   - Make it a no-op or delete it if nothing else uses it.
-
-8. `app/gamenative/shadercache/FossilizeManager.kt`
-   - Remove the two `usageAnalyticsEnabled`-gated PostHog captures.
-   - Keep the local shader-cache sharing behaviour.
-
-9. `app/gamenative/PrefManager.kt`
-   - Remove `usageAnalyticsEnabled`.
-   - Keep `fexCodeMapUploadEnabled` only if it is a local cache; if it uploads,
-     force it off and remove the toggle.
-
-10. `app/gamenative/ui/screen/settings/SettingsGroupInfo.kt`
-    - Remove the usage-analytics switch.
-
-11. `app/build.gradle.kts`
-    - Remove the PostHog dependency (`com.posthog:posthog-android:3.8.0`).
-    - Remove `POSTHOG_API_KEY`/`POSTHOG_HOST` build config fields and the CI
-      credential injection in `.github/workflows/*`.
-
-### Tests to add or update
-- `TelemetryRemovedTest`:
-  - No references to `com.posthog` remain in `app/src/main`.
-  - `PrefManager.usageAnalyticsEnabled` no longer exists.
-- Update `PowerTelemetryFormatTest` / `BottleneckTelemetryTest` only if the
-  local metric format changes (it should not).
-
-### Verification commands
 ```sh
-grep -R "com.posthog\|PostHog\|ConversionTracker" app/src/main || echo "clean"
+grep -RInE 'com\.posthog|PostHog|usageAnalyticsEnabled|ConversionTracker|CodeMapApi|CodePageApi|FexCodePages|ShaderCacheUploadWorker|UploadedEntries|OptimizeEvents|uploadAfterSession' app/src/main app/build.gradle.kts
 ./gradlew :app:testModernDebugUnitTest
 ./gradlew :app:assembleModernDebug :app:assembleLegacyDebug
 ```
 
-### Manual test
-1. Run the app with a network inspector (or `adb logcat` filtered on `posthog`).
-2. Confirm no analytics network calls are made.
-3. Confirm Settings → Info no longer has a usage-analytics toggle.
-4. Confirm local diagnostics export (share diagnostics / export run metrics)
-   still works, since that is user-initiated and stays local.
+Device checks on the AYN Thor:
 
----
+1. Install over the existing app; Steam login and library survive.
+2. Settings → Emulation has no upload toggle; the local cache toggle remains.
+3. Settings → Performance says “Download shader caches” and no uploads.
+4. Settings → Info has no usage-analytics toggle.
+5. Launch and exit a game; logcat shows no PostHog, Optimize-event, code-map,
+   code-page, or shader-upload activity.
+
+### Follow-up
+
+`FexCodeMaps.kt` still contains pure parsing/delta helpers that only the removed
+upload path used. They are not called by the app; deleting them and trimming
+`FexCodeMapsTest` is mechanical cleanup.
 
 ## Testing glossary
 
@@ -469,10 +466,11 @@ the equivalent of making a new Wine prefix with a specific runtime configuration
 
 ## Suggested order
 
-1. PR 2 (advertising and promotion)
-2. PR 5 (telemetry; also removes the upload consumers of `AccountApi`)
+1. PR 2 (advertising and promotion) — merged
+2. PR 5 (telemetry and automatic uploads) — implemented, pending merge
 3. PR 4 (AI help)
 4. PR 3 (accounts, billing, and paid features; split into 3a/3b if needed)
 
 PR 3a (paid/account UI) can start earlier, but delete `AccountApi` only after
-PR 4 and PR 5 remove its remaining consumers.
+PR 4 removes its remaining consumers. PR 5 removed the Optimize event upload
+but kept the account-backed `next-rung`/`outcome` calls for PR 3 to remove.

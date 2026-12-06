@@ -1115,8 +1115,6 @@
     <string name="settings_performance_title">Performans</string>
     <string name="settings_performance_power_control_title">Güç denetimi</string>
     <string name="settings_performance_power_control_subtitle">Oyun içi güç denetimini varsayılan olarak aç (sınanmış cihazlarda açık: AYN Odin 3, Retroid Pocket 6/Nova)</string>
-    <string name="settings_performance_shared_shader_cache_title">Gölgelendirici önbelleklerini yükle</string>
-    <string name="settings_performance_shared_shader_cache_subtitle">Oynarken kaydedilen gölgelendiricileri diğer oyuncularla paylaş. Kapatıldığında takılmaları azaltan paylaşılan önbellekler de indirilmez</string>
     <string name="shader_cache_preparing">Gölgelendiriciler hazırlanıyor…</string>
     <string name="shader_cache_preparing_progress">Gölgelendiriciler hazırlanıyor %1$d%%</string>
     <string name="fex_code_cache_building">Kod önbelleği oluşturuluyor… (%1$d/%2$d)</string>
@@ -1287,8 +1285,6 @@
     <string name="settings_emulation_default_config_dialog_title">Varsayılan konteyner yapılandırması</string>
     <string name="settings_emulation_auto_apply_known_config_title">Bilinen yapılandırmayı otomatik uygula</string>
     <string name="settings_emulation_auto_apply_known_config_subtitle">Steam oyunları ilk başlatmada önerilen ayarları otomatik uygular</string>
-	<string name="settings_emulation_fex_code_map_upload_title">FEX kod verilerini yükle</string>
-	<string name="settings_emulation_fex_code_map_upload_subtitle">Bir oyunun yürütülebilir dosyalarındaki hangi kod bloklarının çalıştığını ve FEX\'in bunlar için çevirdiği kodu gönderir, kişisel veri içermez. Ayrıca oyunun çalışırken hangi kod sayfalarını değiştirdiğini, bir kod bölgesine nasıl girildiğini ve bu kodun hangi bölümlerinin çalıştığını gönderir. Genellikle oyun başına 5 MB\'tan az.</string>
 	<string name="settings_emulation_fex_code_cache_use_title">FEX kod önbelleklerini kullan (deneysel)</string>
 	<string name="settings_emulation_fex_code_cache_use_subtitle">Başlatmaları hızlandırabilir ve CPU kullanımını azaltabilir, oyun başına birkaç yüz MB yer kaplayabilir ve oyunları başlatırken ek bir adım ekler</string>
     <string name="settings_emulation_box64_presets_title">Box64 hazır ayarları</string>
@@ -1357,8 +1353,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">bileşen %1$s</string>
     <string name="boot_progress_core_driver">çekirdek sürücü %1$s</string>
-    <string name="settings_info_usage_analytics_title">Kullanım analitikleri</string>
-    <string name="settings_info_usage_analytics_subtitle">Kişisel bilgi izlemeyiz. Bunu kapatmak zorunlu olmayan analitikleri durdurur; uyumluluğu iyileştirmek için temel oyun performans verisi meşru çıkar olarak toplanmaya devam eder.</string>
     <!-- Settings: Themes -->
     <string name="themes_title">Temalar</string>
     <string name="themes_tab_installed">Yüklü</string>

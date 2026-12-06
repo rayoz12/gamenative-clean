@@ -286,48 +286,6 @@ object OptimizeController {
         return Hint(engine, meta).also { engineHints[install.absolutePath] = it }
     }
 
-    private fun eventDevice(): JSONObject = JSONObject().apply {
-        put("model", Build.MODEL)
-        put("manufacturer", Build.MANUFACTURER)
-        put("soc_model", HardwareUtils.getSOCName() ?: JSONObject.NULL)
-        put("device_id_hash", deviceIdHash())
-    }
-
-    /** Queues a funnel event for [appId]; never throws and never blocks the caller. */
-    private fun event(
-        appId: String,
-        name: String,
-        state: OptimizeLocalState?,
-        profile: OptimizeProfile?,
-        cls: String? = null,
-        cardKind: String? = null,
-        rungId: String? = null,
-        unverified: Boolean = false,
-        extra: JSONObject? = null,
-    ) {
-        val rulesVersion = state?.lastRulesVersion
-        val now = System.currentTimeMillis()
-        scope.launch {
-            try {
-                val ev = OptimizeEvents.event(name, gameJson(appId), profile, cls, cardKind, rungId, rulesVersion ?: appRulesVersion(), now, unverified, extra)
-                OptimizeEvents.record(ev) { eventDevice() }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Timber.tag(TAG).w(e, "Optimize: recording $name failed")
-            }
-        }
-    }
-
-    private fun cardEvent(appId: String, name: String, state: OptimizeLocalState?, card: OptimizeCard, profile: OptimizeProfile? = card.profile) =
-        event(appId, name, state, profile, card.cls ?: card.metrics?.cls, card.kind, card.rungId, card.unverified)
-
-    /** The waiting card [request] is on screen. */
-    fun cardShown(request: CardRequest) = cardEvent(request.appId, OptimizeEvents.CARD_SHOWN, null, request.card)
-
-    /** An Optimize action waits for the user to sign in. */
-    fun signInRequired(appId: String) = event(appId, OptimizeEvents.SIGNIN_REQUIRED, null, null)
-
     private fun refreshHz(context: Context): Double? = runCatching {
         (context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.toDouble()
     }.getOrNull()
@@ -630,7 +588,6 @@ object OptimizeController {
         Timber.tag(TAG).i("Optimize: ${profile.wireId} target already met at the baseline (${baseline?.steadyFps} fps); not asking")
         var done = state.withLadder(profile, ladder.copy(state = LadderState.DONE))
         if (withCard) done = done.copy(card = OptimizeCard(OptimizeCard.DONE, System.currentTimeMillis(), gameName(appId), profile, metrics = baseline))
-        event(appId, OptimizeEvents.DONE, done, profile, baseline?.cls, OptimizeCard.DONE.takeIf { withCard })
         return done
     }
 
@@ -898,7 +855,6 @@ object OptimizeController {
                             NextRungResult.Failed -> Timber.tag(TAG).i("No next-rung answer; launching with the kept changes")
                             NextRungResult.SignedOut -> {
                                 Timber.tag(TAG).i("Signed out; launching with the kept changes")
-                                event(appId, OptimizeEvents.SIGNIN_REQUIRED, state, profile)
                             }
                             is NextRungResult.Answered -> {
                                 val response = result.response
@@ -933,7 +889,6 @@ object OptimizeController {
                                             card = card,
                                             capQuestionRung = SkippedRung(unaskedCap.rungId, unaskedCap.version, OptimizeJudge.REASON_DECLINED),
                                         )
-                                        cardEvent(appId, OptimizeEvents.CAP_ASKED, state, card)
                                     }
                                     unaskedCap != null && capChoice == OptimizeCards.UnaskedCap.SKIP -> {
                                         // A no to the cap is not the end of the ladder: the server is asked for the step after it.
@@ -959,11 +914,9 @@ object OptimizeController {
                                             ladder = ladder.copy(state = LadderState.WAITING, lastStatus = NextRungResponse.STATUS_EXHAUSTED)
                                             state = state.copy(noRule = hold)
                                             if (card) state = state.copy(card = OptimizeCard(OptimizeCard.EXHAUSTED, at, gameName(appId), profile))
-                                            event(appId, OptimizeEvents.EXHAUSTED, state, profile, baseline?.cls, OptimizeCard.EXHAUSTED.takeIf { card })
                                         } else if (endKind == OptimizeCard.EXHAUSTED) {
                                             ladder = ladder.copy(state = LadderState.EXHAUSTED, lastStatus = NextRungResponse.STATUS_EXHAUSTED)
                                             if (!quiet) state = state.copy(card = OptimizeCard(OptimizeCard.EXHAUSTED, at, gameName(appId), profile))
-                                            event(appId, OptimizeEvents.EXHAUSTED, state, profile, baseline?.cls, OptimizeCard.EXHAUSTED.takeIf { !quiet })
                                         } else {
                                             val hold = if (unaskedCap != null) {
                                                 NoRuleHold(at + NoRuleHold.DEFAULT_RETRY_SEC * 1000L, response.effectiveRulesVersion, NextRungResponse.STATUS_EXHAUSTED)
@@ -1016,7 +969,6 @@ object OptimizeController {
                                                         baselineOverride = null,
                                                     )
                                                     applyResult = "ok"
-                                                    event(appId, OptimizeEvents.APPLY_OK, state, profile, baseline?.cls, rungId = rung.rungId)
                                                     val types = rung.levers.map { it.type }.distinct().joinToString(", ")
                                                     val skipped = if (outcome.skippedOps > 0) ", ${outcome.skippedOps} ops skipped" else ""
                                                     Timber.tag(TAG).i("applied ${rung.rungId} v${rung.version} order ${rung.order} ($types$skipped)")
@@ -1048,7 +1000,6 @@ object OptimizeController {
                                                         ),
                                                     )
                                                     applyResult = "failed"
-                                                    event(appId, OptimizeEvents.APPLY_FAILED, state, profile, baseline?.cls, rungId = rung.rungId)
                                                     Timber.tag(TAG).w("Applying ${rung.rungId} failed: ${outcome.reason}")
                                                     // A prefetched rung can be stale; the server is asked again with this one in tried.
                                                     if (fromPrefetch != null) return true
@@ -1371,7 +1322,6 @@ object OptimizeController {
                             val unverified = card.copy(unverified = true)
                             state = state.copy(card = unverified, suppression = null)
                             store.write(state)
-                            if (unverified.kind == OptimizeCard.CAP) cardEvent(appId, OptimizeEvents.CAP_ASKED, state, unverified)
                         }
                     }
                 } else {
@@ -1539,7 +1489,6 @@ object OptimizeController {
                 state
             }
             if (state != read) store.write(state)
-            if (card?.kind == OptimizeCard.CAP) cardEvent(appId, OptimizeEvents.CAP_ASKED, state, card)
             card?.let { CardRequest(appId, it, shownEntitlement(state)) } to field
         }
     }
@@ -1655,10 +1604,6 @@ object OptimizeController {
             else -> null
         }
         val s = state.queued(report).withLadder(profile, l).let { if (scaling != null) it.copy(gpuWorkScaling = scaling) else it }
-        OptimizeEvents.judged(result)?.let {
-            event(appId, it, s, profile, judged.cls ?: before?.cls, card?.kind, rung.rungId, extra = OptimizeEvents.judgedExtra(before, judged, scaling))
-        }
-        if (settled.done) event(appId, OptimizeEvents.DONE, s, profile, judged.cls ?: before?.cls, OptimizeCard.DONE, rung.rungId)
         return if (card != null) s.copy(card = card) else s
     }
 
@@ -1679,7 +1624,7 @@ object OptimizeController {
         val capFps = OptimizeCards.capQuestion(state, after, fpsCap, nowMillis, refreshHz) ?: return null
         Timber.tag(TAG).i("Optimize: heat is the limit, asking to hold ${profile.wireId} at $capFps fps")
         val card = OptimizeCard(OptimizeCard.CAP, nowMillis, gameName(appId), profile, cls = after.cls, metrics = after, capFps = capFps)
-        return state.copy(card = card).also { cardEvent(appId, OptimizeEvents.CAP_ASKED, it, card) }
+        return state.copy(card = card)
     }
 
     /**
@@ -1861,7 +1806,6 @@ object OptimizeController {
             s = s.queued(undoReport(appId, profile, kept.rungId, kept.version, kept.baseline, kept.levers.size))
         }
         if (ok) ladder = ladder.copy(state = nextState, noChangeStreak = 0, baselineOverride = original)
-        if (reverted.isNotEmpty()) event(appId, OptimizeEvents.RESTORED, s, profile)
         Timber.tag(TAG).i(
             "Optimize: restore ${profile.wireId} reverted ${reverted.ifEmpty { listOf("nothing") }.joinToString()}" +
                 if (ok) "; ladder ${nextState.wireId}${if (fresh) ", starting over" else ""}" else "; some changes failed to come off",
@@ -1930,27 +1874,12 @@ object OptimizeController {
         }
     }
 
-    /** The funnel event an answer to [card] is, if any. */
-    private fun answerEvent(appId: String, state: OptimizeLocalState, card: OptimizeCard, action: String, profile: OptimizeProfile?) {
-        val name = when {
-            card.kind == OptimizeCard.CAP -> if (action == OptimizeCards.ACTION_CAP) OptimizeEvents.CAP_ACCEPTED else OptimizeEvents.CAP_DECLINED
-            action == OptimizeCards.ACTION_OPTIMIZE -> OptimizeEvents.CARD_ACCEPTED
-            action == OptimizeCards.ACTION_NOT_NOW -> OptimizeEvents.CARD_NOT_NOW
-            action == OptimizeCards.ACTION_DISMISSED && card.kind == OptimizeCard.FIRST -> OptimizeEvents.CARD_NOT_NOW
-            action == OptimizeCards.ACTION_NEVER -> OptimizeEvents.CARD_NEVER
-            action == OptimizeCards.ACTION_HAPPY -> OptimizeEvents.DONE
-            else -> null
-        } ?: return
-        cardEvent(appId, name, state, card, profile ?: card.profile)
-    }
-
     /** [profile] is the profile chosen with Optimize. */
     private suspend fun answerCard(context: Context, appId: String, card: OptimizeCard, action: String, profile: OptimizeProfile?): ChangeResult {
         val touchesFiles = action == OptimizeCards.ACTION_OPTIMIZE || action == OptimizeCards.ACTION_UNDO ||
             action == OptimizeCards.ACTION_UNDO_ALL || action == OptimizeCards.ACTION_CAP
         return change(context, appId, touchesFiles, what = "answering a card") { container, store, current ->
             val now = System.currentTimeMillis()
-            answerEvent(appId, current, card, action, profile)
             val state = current.copy(card = null, cardAction = OptimizeCards.wireAction(action, card.kind))
             val active = state.activeProfile
             fun setLadder(next: LadderState, only: Set<LadderState>? = null): OptimizeLocalState {

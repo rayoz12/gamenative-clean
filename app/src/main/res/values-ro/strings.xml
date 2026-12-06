@@ -1055,8 +1055,6 @@
 	<string name="settings_performance_title">Performanță</string>
 	<string name="settings_performance_power_control_title">Control performanței</string>
 	<string name="settings_performance_power_control_subtitle">Activează implicit controlul performanței în joc (activat pe dispozitivele testate: AYN Odin 3, Retroid Pocket 6/Nova)</string>
-	<string name="settings_performance_shared_shader_cache_title">Încarcă cache-urile de shadere</string>
-	<string name="settings_performance_shared_shader_cache_subtitle">Partajează cu alți jucători shaderele înregistrate în timp ce joci. Dezactivarea oprește și descărcarea cache-urilor partajate care reduc sacadările</string>
 	<string name="shader_cache_preparing">Se pregătesc shaderele…</string>
 	<string name="shader_cache_preparing_progress">Se pregătesc shaderele %1$d%%</string>
 	<string name="fex_code_cache_building">Se construiește memoria cache de cod… (%1$d/%2$d)</string>
@@ -1232,8 +1230,6 @@
 	<string name="settings_emulation_default_config_dialog_title">Config container implicit</string>
 	<string name="settings_emulation_auto_apply_known_config_title">Aplică automat configurația cunoscută</string>
 	<string name="settings_emulation_auto_apply_known_config_subtitle">Aplică automat setările recomandate pentru jocurile Steam la prima lansare</string>
-	<string name="settings_emulation_fex_code_map_upload_title">Încarcă datele de cod FEX</string>
-	<string name="settings_emulation_fex_code_map_upload_subtitle">Trimite ce blocuri de cod din executabilele unui joc au rulat și codul pe care FEX l-a tradus pentru ele, fără date personale. Trimite și ce pagini de cod a modificat jocul în timp ce rula, cum s-a intrat într-o regiune de cod și ce părți din acel cod au rulat. De obicei sub 5 MB per joc.</string>
 	<string name="settings_emulation_fex_code_cache_use_title">Folosește memoria cache de cod FEX (experimental)</string>
 	<string name="settings_emulation_fex_code_cache_use_subtitle">Poate accelera pornirile și reduce utilizarea procesorului, poate ocupa câteva sute de MB per joc și adaugă un pas suplimentar la pornirea jocurilor</string>
 	<string name="settings_emulation_box64_presets_title">Presetări Box64</string>
@@ -1278,8 +1274,6 @@
 	<string name="settings_info_libraries_subtitle">Vezi tehnologiile care fac GameNative posibil</string>
 	<string name="settings_info_privacy_title">Politica de confidențialitate</string>
 	<string name="settings_info_privacy_subtitle">Deschide linkul către politica de confidențialitate GameNative</string>
-	<string name="settings_info_usage_analytics_title">Analiză utilizare</string>
-	<string name="settings_info_usage_analytics_subtitle">Nu urmărim niciodată informații personale. Dezactivarea oprește analizele neesențiale, însă datele de bază privind performanța jocurilor sunt în continuare colectate ca interes legitim pentru a îmbunătăți compatibilitatea.</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">Teme</string>

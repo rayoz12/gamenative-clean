@@ -67,25 +67,25 @@ attribution.
 
 | Practice | Where | What happens | Status |
 |---|---|---|---|
-| PostHog initialization | `PluviaApp.kt` | Initializes PostHog with `PersonProfiles.ALWAYS` and device/GPU/power super-properties. | PR #5 planned. |
-| Usage analytics default | `PrefManager.usageAnalyticsEnabled` | Defaults to **true**. | PR #5 planned. |
+| PostHog initialization | `PluviaApp.kt` | Initializes PostHog with `PersonProfiles.ALWAYS` and device/GPU/power super-properties. | PR #5 removes. |
+| Usage analytics default | `PrefManager.usageAnalyticsEnabled` | Defaults to **true**. | PR #5 removes. |
 | Conversion tracking | `utils/ConversionTracker.kt` | Boot-ad impressions/dwell, featured clicks/conversions, campaign attribution. `capture()` still sends events with a random ID when analytics is off. | PR #2 removes ad/affiliate parts; PR #5 removes the rest. |
-| Login analytics | `ui/model/UserLoginViewModel.kt` | Sends `login_success`/`login_failed` with method and failure reason. | PR #5 planned. |
+| Login analytics | `ui/model/UserLoginViewModel.kt` | Sends `login_success`/`login_failed` with method and failure reason. | PR #5 removes. |
 | Game launch/install analytics | `ui/PluviaMain.kt`, `SteamAppScreen.kt` | Sends game launch/install events, including campaign attribution. | PR #2 removes attribution; PR #5 removes events. |
 | Recommendation impressions | `RecommendedTabPane.kt`, `LibraryDetailPane.kt` | Sends featured/recommendation impression and opened events. | PR #2 removes featured tracking; PR #5 removes the rest. |
 | Boot ad impressions | `ConversionTracker.BootAdView`, `MainViewModel` | Tracks card render, dwell, video, quiz, and opt-out. | PR #2 removes. |
-| Shader upload analytics | `shadercache/FossilizeManager.kt` | Sends `shader_cache_uploaded` when analytics is on. | PR #5 planned. |
-| HTML5 telemetry | `html5/host/Html5SessionTelemetry.kt` | Sends `game_exited` and runtime-switch events; some fields follow the analytics setting. | PR #5 planned. |
-| Device/GPU/power properties | `utils/SessionReport.kt` (`DeviceInfo`) | Registers model, GPU, power, and other device properties with PostHog. | PR #5 planned. |
-| Optimize server events | `optimize/OptimizeEvents.kt`, `OptimizeController.kt` | Batches game/profile/card events and a device block (`model`, `soc_model`, `gpu_name`, `device_id_hash`) to `/api/optimize/events`. | PR #5 planned. |
+| Shader upload analytics | `shadercache/FossilizeManager.kt` | Sends `shader_cache_uploaded` when analytics is on. | PR #5 removes. |
+| HTML5 telemetry | `html5/host/Html5SessionTelemetry.kt` | Sends `game_exited` and runtime-switch events; some fields follow the analytics setting. | PR #5 removes. |
+| Device/GPU/power properties | `utils/SessionReport.kt` (`DeviceInfo`) | Registers model, GPU, power, and other device properties with PostHog. | PR #5 removes. |
+| Optimize server events | `optimize/OptimizeEvents.kt`, `OptimizeController.kt` | Batches game/profile/card events and a device block (`model`, `soc_model`, `gpu_name`, `device_id_hash`) to `/api/optimize/events`. | PR #5 removes. |
 
 ## 5. Automatic uploads and data sharing
 
 | Practice | Where | What happens | Status |
 |---|---|---|---|
-| FEX code map upload | `utils/FexCodeMaps.kt`, `api/CodeMapApi.kt` | After a session, uploads translated code maps to `/api/code-maps`. Metadata includes store, game ID/name, FEX version, device model/manufacturer, SoC, GPU, Android version, app version, session length, and FEX options. `fexCodeMapUploadEnabled` defaults to **true**. | PR #5 planned. |
-| FEX code page upload | `utils/FexCodePages.kt`, `api/CodePageApi.kt` | Uploads pages/blocks for game images and the game's program-file list. | PR #5 planned. |
-| Shader cache upload | `shadercache/FossilizeManager.kt` | Uploads recorded `.foz` shader databases through signed URLs. Metadata includes app version, GPU, driver, and display server. Runs after a session. | PR #5 planned; decide whether sharing is worth keeping. |
+| FEX code map upload | `utils/FexCodeMaps.kt`, `api/CodeMapApi.kt` | After a session, uploads translated code maps to `/api/code-maps`. Metadata includes store, game ID/name, FEX version, device model/manufacturer, SoC, GPU, Android version, app version, session length, and FEX options. `fexCodeMapUploadEnabled` defaults to **true**. | PR #5 removes. |
+| FEX code page upload | `utils/FexCodePages.kt`, `api/CodePageApi.kt` | Uploads pages/blocks for game images and the game's program-file list. | PR #5 removes. |
+| Shader cache upload | `shadercache/FossilizeManager.kt` | Uploads recorded `.foz` shader databases through signed URLs. Metadata includes app version, GPU, driver, and display server. Runs after a session. | PR #5 removes uploads; downloads and replay stay. |
 | Support/AI report upload | `api/DebugReportApi.kt`, `ui/screen/support/SupportReportSubmitter.kt` | Uploads logs, logcat, performance files, and report text to `relay.gamenative.app` for support/AI help. | PR #3/PR #4 planned. |
 | GOG recommendation seeds | `data/gog/GogSeedCollector.kt`, `GogRecommendationsRepository.kt` | Sends owned/played game IDs/titles to GOG's recommendations API, optionally with a GOG `user_id`, to build recommendations. | PR #2 removes affiliate; data-sharing decision still needed. |
 | Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
@@ -111,7 +111,7 @@ attribution.
 | AI debug option/offers | `ui/enums/AppOptionMenuType.kt`, `BaseAppScreen.kt`, `MainViewModel.kt`, `GameOptionsPanel.kt` | Adds "AI debug run" to game options and offers it after short/failed sessions or low feedback. | PR #4 planned. |
 | AI support suggestions | `api/SupportSuggestion.kt`, `ui/screen/support/SupportSuggestion*` | Applies AI-suggested config changes and components. | PR #4 planned. |
 | AI pre-run/report dialogs | `ui/component/dialog/DebugPreRunDialog.kt`, `DebugReportDialog.kt`, `DebugReportUtils.kt` | Collects a debug run and uploads logs/report data for AI/support analysis. | PR #4 planned. |
-| AI analytics | `PluviaMain.trackAiDebug`, `trackAiDebugOffer` | Sends AI offer/debug events to PostHog. | PR #5 planned. |
+| AI analytics | Former `PluviaMain` AI tracking helpers | Sent AI offer/debug events to PostHog. | PR #5 removes the analytics; PR #4 removes the remaining AI flow. |
 
 ## 8. Credential and device-attestation concerns
 
@@ -153,6 +153,44 @@ These should not be removed just because they look similar:
 - Steam DRM/ownership checks. This fork is not a piracy tool and does not bypass
   ownership or store terms.
 
+## 11. Low-quality or AI-generated implementation mistakes
+
+These are not policy violations, but they are concrete examples of code that
+looks plausible, reports success, and then fails in a way that wastes time or
+destroys work. They are recorded so they get fixed instead of inherited.
+
+| Defect | Where | What happens | Status |
+|---|---|---|---|
+| FEX cache install name mismatch | `utils/FexCodeCaches.kt` (`compile()` install loop) | The offline compiler writes `staging/<image>-<fileid>-0000000000000000.new`, but the installer only matches names ending `-0000000000000000`. It skips the output, then the staging cleanup deletes it. The compile itself exits 0 and logs success. | Open; local cache produces no usable caches on `FEXCore 2611-gn-13`. |
+| Line-ending-sensitive test | `app/src/test/java/app/gamenative/optimize/OptimizeCyberpunkSettingsTest.kt` | `assertEquals(fixture.length - 2, after.length)` assumes the resource is checked out with LF. Under `core.autocrlf=true` the fixture has CRLF, the applier writes LF (the lever declares `UTF8UnixLF`), and the assertion fails by 60 bytes even though the edit is correct. The test measures the checkout, not the applier. | Open; passes on LF CI, fails in CRLF checkouts. |
+
+### FEX cache install details
+
+Observed on the AYN Thor (2026-12-06) with `FEXCore 2611-gn-13` and
+Persona 3 Reload:
+
+- 4 code maps kept, 21 images merged; `p3r.exe` recorded 590,943 blocks.
+- `FEXOfflineCompiler64.exe` exited 0 and reported “Successfully populated cache”.
+- The produced file was `staging/p3r.exe-...-0000000000000000.new` (593 MB).
+- `fex-emu/cache` stayed empty and `fex-codecache.json` gained no
+  `cacheName`/`builtBlocks`.
+- No uploads or telemetry were involved; this is a local-cache install bug.
+
+Likely fix: accept the `.new` suffix and rename it to the expected name (or
+strip `.new` before the move), then add a regression test around install naming
+and verify against this FEX pack. Do not assume `.new` is a partial file without
+checking: the compiler process has exited and reports success.
+
+### Line-ending test details
+
+The test resource is stored as LF but checked out as CRLF when
+`core.autocrlf=true`. The applier re-encodes the file as `UTF8UnixLF`, so 60
+CRLF endings become LF (`-60` bytes) and the two intended value edits account
+for the remaining `-2`. The expected length `fixture.length - 2` therefore
+describes a file the applier never writes in that checkout. Normalize the
+fixture (or pin the resource to LF with `.gitattributes`) before comparing
+lengths.
+
 ## Status summary
 
 | Area | PR |
@@ -160,5 +198,7 @@ These should not be removed just because they look similar:
 | Boot ads, affiliate links, UTM wishlist attribution, campaign tracking | PR #2 |
 | GameNative accounts, billing, checkout, supporters, paid support | PR #3 |
 | AI help/trial/support suggestions | PR #4 |
-| PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 |
-| GOG seed data sharing, shader sharing, device attestation | Needs an explicit decision |
+| PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 (implemented) |
+| Local FEX code-cache install name mismatch | Follow-up fix needed |
+| Line-ending-sensitive Optimize test | Follow-up fix needed |
+| GOG seed data sharing, device attestation | Needs an explicit decision |
