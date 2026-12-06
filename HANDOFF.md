@@ -40,7 +40,9 @@ pr-2-remove-ads          aad08d23  (merged)
   `clean` as `64692596` (GitHub PR #3).
 - **Plan PR 5** — telemetry and automatic uploads — **merged** into `clean` as
   `8c585eca` (GitHub PR #4).
-- **Next: Plan PR 4 — AI help.**
+- **Plan PR 4** — AI help — **implemented** on `pr-4-remove-ai-help`, pending
+  merge into `clean`.
+- **Next: Plan PR 3 — accounts, billing, and paid features.**
 
 Note: GitHub PR #4 was **plan PR 5**. Do not confuse the numbers when reading
 old notes.
@@ -57,7 +59,7 @@ old notes.
   change workflow triggers unless asked.
 - Updated `QUESTIONABLE_PRACTICES.md` and `fork/PR_PLAN.md`.
 
-## Next: Plan PR 4 — remove AI help
+## Plan PR 4 — remove AI help (implemented on `pr-4-remove-ai-help`)
 
 ### Goal
 

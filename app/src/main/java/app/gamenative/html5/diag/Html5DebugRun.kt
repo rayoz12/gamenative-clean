@@ -22,8 +22,7 @@ import org.json.JSONObject
 import timber.log.Timber
 
 // the html5 half of a debug run. the page console is written to the file a wine run logs to, so the report
-// builder, the upload and the recovery of an interrupted run are shared. what the header says about the WebView
-// sits in a sidecar next to that log: both are on disk, so a run that takes the app down is still reported.
+// builder is shared. what the header says about the WebView sits in a sidecar next to that log.
 object Html5DebugRun {
     private const val TAG = "Html5DebugRun"
     const val GAME_LINE_PREFIX = "[GN-DIAG-GAME] "

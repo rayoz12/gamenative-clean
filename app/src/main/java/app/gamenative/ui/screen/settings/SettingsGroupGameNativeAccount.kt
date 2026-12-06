@@ -27,7 +27,6 @@ import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.api.AccountApi
 import app.gamenative.api.ApiResult
-import app.gamenative.api.DebugReportApi
 import app.gamenative.api.SupportApi
 import app.gamenative.ui.component.dialog.AccountSignInDialog
 import app.gamenative.ui.component.dialog.DiscordLinkDialog
@@ -68,7 +67,7 @@ fun SettingsGroupGameNativeAccount() {
         } else {
             null
         }
-        openAccountUrl(context, accountUrl ?: "${DebugReportApi.OAUTH_START_URL}?app_state=$nonce")
+        openAccountUrl(context, accountUrl ?: "${SupportApi.OAUTH_START_URL}?app_state=$nonce")
     }
 
     LaunchedEffect(Unit) {
