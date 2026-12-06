@@ -1313,8 +1313,8 @@
     <string name="settings_performance_title">Performance</string>
     <string name="settings_performance_power_control_title">Power Control</string>
     <string name="settings_performance_power_control_subtitle">Enable in-game power control by default (enabled on tested devices: AYN Odin 3, Retroid Pocket 6/Nova)</string>
-    <string name="settings_performance_shared_shader_cache_title">Upload shader caches</string>
-    <string name="settings_performance_shared_shader_cache_subtitle">Share the shaders recorded while you play with other players. Turning this off also stops downloading the shared caches that reduce stutter</string>
+    <string name="settings_performance_shared_shader_cache_title">Download shader caches</string>
+    <string name="settings_performance_shared_shader_cache_subtitle">Download shared shader caches recorded by other players to reduce stutter. This device never uploads shader data</string>
     <string name="shader_cache_preparing">Preparing shaders…</string>
     <string name="shader_cache_preparing_progress">Preparing shaders %1$d%%</string>
     <string name="fex_code_cache_building">Building code cache… (%1$d/%2$d)</string>
@@ -1489,8 +1489,6 @@
     <string name="settings_emulation_default_config_dialog_title">Default Container Config</string>
     <string name="settings_emulation_auto_apply_known_config_title">Auto-apply known config</string>
     <string name="settings_emulation_auto_apply_known_config_subtitle">Automatically apply recommended settings for Steam games on first launch</string>
-    <string name="settings_emulation_fex_code_map_upload_title">Upload FEX code data</string>
-    <string name="settings_emulation_fex_code_map_upload_subtitle">Sends which code blocks of a game\'s executables ran and the code FEX translated for them, no personal data. Also sends which code pages a game changed while it ran, how a code region was entered, and which parts of that code ran. Usually less than 5 MB per game.</string>
     <string name="settings_emulation_fex_code_cache_use_title">Use FEX code caches (experimental)</string>
     <string name="settings_emulation_fex_code_cache_use_subtitle">Can speed up launches and reduce CPU usage, may use a few hundred MB per game and adds an additional step when launching games</string>
     <string name="settings_emulation_box64_presets_title">Box64 Presets</string>
@@ -1563,8 +1561,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">component %1$s</string>
     <string name="boot_progress_core_driver">core driver %1$s</string>
-    <string name="settings_info_usage_analytics_title">Usage analytics</string>
-    <string name="settings_info_usage_analytics_subtitle">We never track personal information. Disabling this stops non-essential analytics, however core game performance data is still collected as a legitimate interest to improve compatibility.</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">Themes</string>

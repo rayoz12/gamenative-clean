@@ -233,7 +233,6 @@ private fun OptimizeCardDialog(request: OptimizeController.CardRequest) {
     val gate = rememberOptimizeGate()
     val card = request.card
     val name = card.gameName.orEmpty()
-    LaunchedEffect(request.appId, request.card) { OptimizeController.cardShown(request) }
     // Only the done-at-baseline card (no step behind it) reads its session for heat.
     val heatHint = card.kind == OptimizeCard.DONE && card.rungId == null && card.profile != OptimizeProfile.POWER &&
         card.metrics?.let { OptimizeTarget.hot(it, null, card.capFps ?: 0) } == true

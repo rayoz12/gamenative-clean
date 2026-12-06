@@ -1215,8 +1215,6 @@
     <string name="settings_performance_title">パフォーマンス</string>
     <string name="settings_performance_power_control_title">電力制御</string>
     <string name="settings_performance_power_control_subtitle">ゲーム内パフォーマンス制御をデフォルトで有効にする（テスト済みデバイスではオン: AYN Odin 3、Retroid Pocket 6/Nova）</string>
-    <string name="settings_performance_shared_shader_cache_title">シェーダーキャッシュをアップロード</string>
-    <string name="settings_performance_shared_shader_cache_subtitle">プレイ中に記録したシェーダーを他のプレイヤーと共有します。オフにすると、カクつきを減らす共有キャッシュのダウンロードも行われません</string>
     <string name="shader_cache_preparing">シェーダーを準備中…</string>
     <string name="shader_cache_preparing_progress">シェーダーを準備中 %1$d%%</string>
     <string name="fex_code_cache_building">コードキャッシュを構築中… (%1$d/%2$d)</string>
@@ -1387,8 +1385,6 @@
     <string name="settings_emulation_default_config_dialog_title">デフォルトのコンテナ構成</string>
     <string name="settings_emulation_auto_apply_known_config_title">既知の構成を自動適用する</string>
     <string name="settings_emulation_auto_apply_known_config_subtitle">初回起動時に Steam ゲームの推奨設定を自動的に適用する</string>
-    <string name="settings_emulation_fex_code_map_upload_title">FEX コードデータをアップロード</string>
-    <string name="settings_emulation_fex_code_map_upload_subtitle">ゲームの実行ファイルのどのコードブロックが実行されたかと、FEX がそのために変換したコードを送信します。個人データは含まれません。ゲームの実行中に変更されたコードページ、コード領域への入り方、そのコードのどの部分が実行されたかも送信します。通常は 1 ゲームあたり 5 MB 未満。</string>
     <string name="settings_emulation_fex_code_cache_use_title">FEX コードキャッシュを使用 (実験的)</string>
     <string name="settings_emulation_fex_code_cache_use_subtitle">起動を高速化し CPU 使用率を下げられる場合がありますが、1 ゲームあたり数百 MB を使用することがあり、ゲーム起動時に追加の手順が入ります</string>
     <string name="settings_emulation_box64_presets_title">Box64 プリセット</string>
@@ -1461,8 +1457,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">コンポーネント %1$s</string>
     <string name="boot_progress_core_driver">コアドライバー %1$s</string>
-    <string name="settings_info_usage_analytics_title">使用状況分析</string>
-    <string name="settings_info_usage_analytics_subtitle">当社は個人情報を追跡することはありません。これを無効にすると、重要でない分析は停止されますが、コアとなるゲーム パフォーマンス データは、互換性を向上させるための正当な目的として引き続き収集されます。</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">テーマ</string>

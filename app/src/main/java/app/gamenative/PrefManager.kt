@@ -2016,48 +2016,12 @@ object PrefManager {
         get() = getPref(WARN_BEFORE_EXIT, false)
         set(value) { setPref(WARN_BEFORE_EXIT, value) }
 
-    private val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
-    var usageAnalyticsEnabled: Boolean
-        get() = getPref(USAGE_ANALYTICS_ENABLED, true)
-        set(value) { setPref(USAGE_ANALYTICS_ENABLED, value) }
-
-    // FEX code maps: record which code FEX translated and upload it (FexCodeMaps). The key is the one of the
-    // earlier single FEX code cache switch, so a player who turned that off stays off.
-    private val FEX_CODE_MAP_UPLOAD_ENABLED = booleanPreferencesKey("fex_code_cache_enabled")
-    var fexCodeMapUploadEnabled: Boolean
-        get() = getPref(FEX_CODE_MAP_UPLOAD_ENABLED, true)
-        set(value) {
-            setPref(FEX_CODE_MAP_UPLOAD_ENABLED, value)
-            if (!value) setPref(FEX_CODE_CACHE_USE_ENABLED, false)
-        }
-
-    // Set once the code map server has answered an upload with its indirect branch count: from then on FEX
-    // records indirect branch targets (FexCodeMaps). A server that predates them refuses such maps.
-    private val FEX_CODE_MAP_INDIRECT_ACCEPTED = booleanPreferencesKey("fex_code_map_indirect_accepted")
-    var fexCodeMapIndirectAccepted: Boolean
-        get() = getPref(FEX_CODE_MAP_INDIRECT_ACCEPTED, false)
-        set(value) { setPref(FEX_CODE_MAP_INDIRECT_ACCEPTED, value) }
-
-    // The extension record kinds the code map server answered an upload with, as a mask (bit kind - 1):
-    // FEX writes those kinds the app also reads (FexCodeMaps). 0 until a server lists any.
-    private val FEX_CODE_MAP_EXTENSIONS = intPreferencesKey("fex_code_map_extensions")
-    var fexCodeMapExtensions: Int
-        get() = getPref(FEX_CODE_MAP_EXTENSIONS, 0)
-        set(value) { setPref(FEX_CODE_MAP_EXTENSIONS, value) }
-
-    // Extra FEX code map options from the code map server's last upload reply, as a JSON object of
-    // FEX environment variable name -> value (FexCodeMaps filters them). Empty until a server sends any.
-    private val FEX_CODE_MAP_CAPTURE_OPTIONS = stringPreferencesKey("fex_code_map_capture_options")
-    var fexCodeMapCaptureOptions: String
-        get() = getPref(FEX_CODE_MAP_CAPTURE_OPTIONS, "")
-        set(value) { setPref(FEX_CODE_MAP_CAPTURE_OPTIONS, value) }
-
-    // FEX code caches: compile the recorded maps into caches on the device and load them (FexCodeCaches).
-    // Needs the maps, so it is off whenever the upload is.
+    // FEX code caches: record code maps on the device, compile them into caches, and load them (FexCodeCaches).
+    // Off by default; nothing leaves the device.
     private val FEX_CODE_CACHE_USE_ENABLED = booleanPreferencesKey("fex_code_cache_use_enabled")
     var fexCodeCacheUseEnabled: Boolean
-        get() = fexCodeMapUploadEnabled && getPref(FEX_CODE_CACHE_USE_ENABLED, false)
-        set(value) { setPref(FEX_CODE_CACHE_USE_ENABLED, value && fexCodeMapUploadEnabled) }
+        get() = getPref(FEX_CODE_CACHE_USE_ENABLED, false)
+        set(value) { setPref(FEX_CODE_CACHE_USE_ENABLED, value) }
 
     private val NEXUS_LAST_PLACEMENT_JSON = stringPreferencesKey("nexus_last_placement_json")
     var nexusLastPlacementJson: String
@@ -2153,6 +2117,7 @@ object PrefManager {
     var enable_network_launcher_connectivity_notification: Boolean
         get() = getPref(ENABLE_NETWORK_LAUNCHER_CONNECTIVITY_NOTIFICATION, true)
         set(value) { setPref(ENABLE_NETWORK_LAUNCHER_CONNECTIVITY_NOTIFICATION, value) }
+    // Downloads and replays shared shader pools; the fork never records or uploads this device's shaders.
     private val SHARED_SHADER_CACHE = booleanPreferencesKey("shared_shader_cache")
     var sharedShaderCache: Boolean
         get() = getPref(SHARED_SHADER_CACHE, true)

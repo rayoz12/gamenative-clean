@@ -156,21 +156,6 @@ class OptimizeOfferTest {
     }
 
     @Test
-    fun funnelEventsCarryTheCardAndGame() {
-        val game = JSONObject().put("store", "epic").put("store_id", "Quail").put("app_id", "12").put("name", "Game")
-        val e = OptimizeEvents.event(OptimizeEvents.CARD_SHOWN, game, OptimizeProfile.BALANCED, "gpu", OptimizeCard.FIRST, null, "r1", 0L, unverified = true)
-        assertEquals("card_shown", e.getString("event"))
-        assertEquals("Quail", e.getJSONObject("game").getString("store_id"))
-        assertEquals("balanced", e.getString("profile"))
-        assertEquals("first", e.getString("card_kind"))
-        assertTrue(e.isNull("rung_id"))
-        assertEquals("1970-01-01T00:00:00Z", e.getString("client_ts"))
-        assertTrue(e.getBoolean("unverified"))
-        assertEquals(OptimizeEvents.JUDGED_WORSE, OptimizeEvents.judged(OptimizeJudge.CRASH))
-        assertNull(OptimizeEvents.judged(OptimizeJudge.NOT_COMPARABLE))
-    }
-
-    @Test
     fun gogBuildComesFromTheInfoFile() {
         assertEquals("5612", OptimizeIdentity.gogBuild(JSONObject("""{"buildId":"5612","versionName":"1.2"}""")))
         assertEquals("1.2", OptimizeIdentity.gogBuild(JSONObject("""{"versionName":"1.2"}""")))
