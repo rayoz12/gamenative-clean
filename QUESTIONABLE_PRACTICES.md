@@ -91,6 +91,27 @@ attribution.
 | Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
 | Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 planned. |
 
+### FEX code-cache install name mismatch (local cache)
+
+| Where | What happens | Status |
+|---|---|---|
+| `utils/FexCodeCaches.kt` (`compile()` install loop) | The offline compiler writes `staging/<image>-<fileid>-0000000000000000.new`, but the installer only matches names ending `-0000000000000000`. It skips the output, then the staging cleanup deletes it. The compile itself exits 0 and logs success. | PR #5 keeps the local cache; this install defect is unfixed and needs a follow-up. |
+
+Observed on the AYN Thor (2026-12-06) with `FEXCore 2611-gn-13` and
+Persona 3 Reload:
+
+- 4 code maps kept, 21 images merged; `p3r.exe` recorded 590,943 blocks.
+- `FEXOfflineCompiler64.exe` exited 0 and reported “Successfully populated cache”.
+- The produced file was `staging/p3r.exe-...-0000000000000000.new` (593 MB).
+- `fex-emu/cache` stayed empty and `fex-codecache.json` gained no
+  `cacheName`/`builtBlocks`.
+- No uploads or telemetry were involved; this is a local-cache install bug.
+
+Likely fix: accept the `.new` suffix and rename it to the expected name (or
+strip `.new` before the move), then add a regression test around install naming
+and verify against this FEX pack. Do not assume `.new` is a partial file without
+checking: the compiler process has exited and reports success.
+
 ## 6. Accounts, money, and dark patterns
 
 | Practice | Where | What happens | Status |
@@ -161,4 +182,5 @@ These should not be removed just because they look similar:
 | GameNative accounts, billing, checkout, supporters, paid support | PR #3 |
 | AI help/trial/support suggestions | PR #4 |
 | PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 (implemented) |
+| Local FEX code-cache install name mismatch | Follow-up fix needed |
 | GOG seed data sharing, device attestation | Needs an explicit decision |
