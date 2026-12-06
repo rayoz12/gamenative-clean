@@ -1,121 +1,94 @@
-<div align="center">
+# GameNative Clean Fork
 
-# GameNative
+A privacy-first fork of [GameNative](https://github.com/utkarshdalal/GameNative). It runs the PC games you already own through Steam, Epic, GOG, and Amazon on Android.
 
-**Play the PC games you already own — from Steam, Epic and GOG — on your Android device, with cloud saves.**
+No ads. No GameNative account. No telemetry. No paid upsells.
 
-<a href="https://trendshift.io/repositories/14497" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14497" alt="utkarshdalal%2FGameNative | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+## Dark patterns removed or disabled
 
-<a href="https://www.star-history.com/utkarshdalal/gamenative">
- <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=utkarshdalal/GameNative&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=utkarshdalal/GameNative" />
-  <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=utkarshdalal/GameNative" />
- </picture>
-</a>
+**Ads and monetization**
 
-[![GitHub Release](https://img.shields.io/github/v/release/utkarshdalal/GameNative?style=flat-square&logo=github&label=latest)](https://github.com/utkarshdalal/GameNative/releases/latest)
-[![GitHub stars](https://img.shields.io/github/stars/utkarshdalal/GameNative?style=flat-square&logo=github&color=ffd700)](https://github.com/utkarshdalal/GameNative/stargazers)
-[![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv9%2Finvites%2F2hKv4VfZfE%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&style=flat-square&logo=discord&logoColor=white&label=discord&color=5865F2&suffix=%20members)](https://discord.gg/2hKv4VfZfE)
-[![License](https://img.shields.io/badge/license-GPL%203.0-blue?style=flat-square)](https://github.com/utkarshdalal/GameNative/blob/master/LICENSE)
-[![Membership](https://img.shields.io/badge/ko--fi-membership-FF5E5B?style=flat-square&logo=ko-fi&logoColor=white)](https://ko-fi.com/gamenative)
+- Boot-screen sponsor cards, quizzes, videos, and impression/dwell tracking
+- Server-driven "featured" campaigns, paid CTAs, and sponsored placements
+- CJ affiliate wrappers, referral sub-IDs, click IDs, and campaign attribution
+- Hidden WebView Steam wishlist automation with UTM tracking
+- GameNative accounts, memberships, trials, and Play Billing/RevenueCat checkout
+- Paid Optimize tuning
+- Checkout polling, supporter/donor surfaces, and post-game money pitches
+- Ko-fi, membership, and sponsor links
 
-[**Download**](https://github.com/utkarshdalal/GameNative/releases/download/v1.4.1/gamenative-v1.4.1.apk) · [**Discord**](https://discord.gg/2hKv4VfZfE) · [**Become a member**](https://ko-fi.com/gamenative)
+**Tracking and uploads**
 
-<video src="https://github.com/user-attachments/assets/95b5397b-908a-44ef-a10a-dac7723580b0" autoplay loop muted playsinline width="100%"></video>
+- PostHog analytics and the usage-analytics setting
+- Conversion tracking that still fired when analytics was off
+- Device/GPU/power super-properties
+- FEX code-map and code-page uploads
+- Automatic shader-cache uploads
+- HTML5 session telemetry
+- Optimize event uploads
 
-</div>
+**AI, gates, and support funnels**
 
----
+- AI help, AI trials, and AI support suggestions
+- AI debug/report uploads
+- Account-gated community themes and account-backed support
+- Account sign-in, profiles, plans, and Discord linking
 
-GameNative lets you run the PC games in your Steam, Epic and GOG libraries directly on Android — no streaming required. Your saves sync to the cloud, so you can stop on your PC and keep going on your phone.
+**Device attestation**
 
-It's still early. Not every game runs yet, and some need tweaking to play well, but the community is constantly finding and sharing configs that work — and these get applied automatically. You can see if anyone has tried running your game successfully at https://gamenative.app/compatibility.
+- Play Integrity tokens and warm-up
+- Hardware key attestation (nonce + certificate chain)
+- Signing-certificate fingerprinting
+- `X-Integrity-Token`, `signingCertSha256`, `nonce`, and `attestationChain` request fields
 
-## What you get
+**Engagement dark patterns**
 
-- Play games you actually own on Steam, Epic, GOG and Amazon
-- Cloud saves that carry over between your PC and your phone
-- Automatically applied known configs, so many games just work out of the box with no tweaking required
-- Controller and touch support, with a custom control editor and on-screen HUD
-- Steam DLC, workshop and branch support
-- Active support over Discord if you need help getting a game running
-- Optimize: games tuned to your device (members)
-- AI help that finds and fixes what's stopping a game from running (members)
+- Recommendations on by default; now opt-in and hidden when off
+- Automatic compatibility, device-stat, and GPU-stat prefetches
+- Automatic known-config application; now off by default
+- Automatic shader-cache pool checks at startup; now off by default
 
-## Demo
+## Kept
 
-[TechDweeb](https://www.youtube.com/@TechDweeb) walks through setting up GameNative on an Android handheld in a couple of minutes:
+- Steam, Epic, GOG, and Amazon store logins
+- Game install, launch, updates, and cloud saves
+- Controller and touch support, HUD, and control editor
+- Steam DLC, Workshop, and branch support
+- Local diagnostics, logs, and user-initiated export
+- User-initiated compatibility and config lookups
+- Opt-in GOG recommendations with no affiliate links
+- Local shader caching and local/DeckThemes themes
 
-<div align="center">
+## Build
 
-<a href="https://youtu.be/QqIChmAu2_A?si=Ha6xzTQXZA2H8HUN&t=53" target="_blank"><img src="https://github.com/user-attachments/assets/6957e3a1-34ac-41f5-b558-0f1868dbf3d4" alt="Youtube Video" /></a>
-
-</div>
-
-## How to use
-
-1. Download the latest release [here](https://downloads.gamenative.app/releases/1.4.1/gamenative-v1.4.1.apk)
-2. Install the APK on your Android device
-3. Log in to your Steam account
-4. Install your game
-5. Hit play and enjoy
-
-## Support
-
-The fastest way to get help is the [Discord server](https://discord.gg/2hKv4VfZfE) — we're 35k+ strong and someone's usually around.
-
-Please **don't** open issues on GitHub; they're closed automatically. Bring it to Discord instead.
-
-[**Become a member**](https://ko-fi.com/gamenative) to get Optimize, AI help and early access builds.
-
-Questions about paid features, or tuning games yourself? See the [FAQ](FAQ.md).
-
-## Contributing
-
-Want to help out? Message us to get into the **#development** channel on [Discord](https://discord.gg/2hKv4VfZfE), or open a thread there. Things we're currently looking for help with live on our [Trello board](https://trello.com/b/vGRkFoAM/open-source-board).
-
-### Fix a game that doesn't work
-
-Every night we publish the list of games that don't run in GameNative, built from real usage data, at [GameNative/gamenative-compat](https://github.com/GameNative/gamenative-compat). Each broken game has [an open issue](https://github.com/GameNative/gamenative-compat/issues?q=is%3Aopen+label%3Adoes-not-work) with the numbers behind it: how many players hit it, what they report, whether the game window ever renders.
-
-If you want to take one on:
-
-1. Pick a game from the list and open its issue. Check the comments to see whether someone is already on it, then leave a comment saying you are taking it.
-2. Work out why it fails. Most fixes land in this repo, in [proton-wine](https://github.com/GameNative/proton-wine), in [FEX](https://github.com/GameNative/FEX), in the GPU driver wrappers or in the per-game config.
-3. Open a pull request in the right repo, then comment on the game's issue with a link to it. Once the fix ships and players start getting the game to run, the issue closes itself.
-
-Own a broken game and want to donate a key so someone can fix it? Email [support@gamenative.app](mailto:support@gamenative.app).
-
-### Building
-
-Most of the time you don't need this — if you just want to play, grab the release above. This is for contributors.
-
-1. After cloning, fetch the submodules (the vendored leveldb and snappy-java are built from them):
+1. Fetch the submodules:
    ```sh
    git submodule update --init --recursive
    ```
-2. Build it like any normal Android Studio project. Ask on Discord if you get stuck.
-3. **SteamGridDB API key (optional):** to pull game artwork for custom games, add your key to `local.properties`:
-   ```properties
-   STEAMGRIDDB_API_KEY=your_api_key_here
+2. Build with Android Studio or Gradle:
+   ```sh
+   ./gradlew :app:assembleModernDebug
+   ./gradlew :app:assembleLegacyDebug
    ```
-   You can get one from your [SteamGridDB preferences](https://www.steamgriddb.com/profile/preferences). Without it everything still works — it just won't fetch images.
+3. Optional: set `STEAMGRIDDB_API_KEY` in `local.properties` for custom-game artwork.
 
-## Analytics & privacy
+## Branches
 
-This build does **not** include analytics, advertising, crash-reporting, or usage-tracking SDKs. Game launch events, hardware details, performance metrics, recommendation interactions, and similar telemetry are not sent anywhere. Diagnostics and session reports stay on your device unless you explicitly export them.
+- `master` tracks upstream exactly.
+- `rayoz12` is the fork integration branch.
 
-Game recommendations are off by default and only share game identifiers with GOG after you opt in. This build uses no affiliate or referral links.
+See [FORK_PRINCIPLES.md](FORK_PRINCIPLES.md), [QUESTIONABLE_PRACTICES.md](QUESTIONABLE_PRACTICES.md), and [HANDOFF.md](HANDOFF.md) for the policy and audit trail.
 
-The full [Privacy Policy](PrivacyPolicy/README.md) has the details.
+## Privacy
+
+This build has no analytics, advertising, crash-reporting, or usage-tracking SDKs. Diagnostics stay on your device unless you export them. Recommendations are off by default and only share game identifiers with GOG after you opt in.
+
+See the [Privacy Policy](PrivacyPolicy/README.md).
 
 ## License
 
-[GPL 3.0](https://github.com/utkarshdalal/GameNative/blob/master/LICENSE).
-
-See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for attributions, copyleft source offers, and notices about third-party and proprietary components bundled with the app.
+[GPL 3.0](LICENSE). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES) for attributions.
 
 ---
 
-**Disclaimer:** This software is meant for playing games that you legally own. Don't use it for piracy or anything else illegal. The maintainer takes no responsibility for misuse.
+This software is for playing games you legally own. Do not use it for piracy or anything else illegal.
