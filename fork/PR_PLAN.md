@@ -294,7 +294,7 @@ grep -R "GOLD\|release-gold" app/src/main app/build.gradle.kts || echo "gold cle
 
 ## PR 4 — Remove AI help
 
-> **Status: implemented on `pr-4-remove-ai-help`.**
+> **Status: implemented on `pr-4-remove-ai-help` (GitHub PR #5), pending merge.**
 >
 > Decisions taken during implementation:
 >
@@ -482,7 +482,7 @@ the equivalent of making a new Wine prefix with a specific runtime configuration
 
 1. PR 2 (advertising and promotion) — merged
 2. PR 5 (telemetry and automatic uploads) — implemented, pending merge
-3. PR 4 (AI help) — implemented on `pr-4-remove-ai-help`, pending merge
+3. PR 4 (AI help) — implemented on `pr-4-remove-ai-help` (GitHub PR #5), pending merge
 4. PR 3 (accounts, billing, and paid features; split into 3a/3b if needed)
 
 PR 3a (paid/account UI) can start earlier, but delete `AccountApi` only after
