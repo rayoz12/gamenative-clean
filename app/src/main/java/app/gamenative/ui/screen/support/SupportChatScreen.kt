@@ -423,15 +423,6 @@ internal fun ColumnScope.SupportChat(
                                     },
                                     onUpgrade = { upgradeReason = it },
                                 )
-                                item.message.suggestion?.let { suggestion ->
-                                    SuggestionCard(
-                                        message = item.message,
-                                        suggestion = suggestion,
-                                        appId = appId,
-                                        conversationId = conversationId,
-                                        onStartDebugRun = onStartDebugRun,
-                                    )
-                                }
                                 item.message.filesRequest?.let { request ->
                                     FilesRequestCard(
                                         message = item.message,

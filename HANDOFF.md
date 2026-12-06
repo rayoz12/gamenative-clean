@@ -27,6 +27,7 @@ Current refs:
 ```text
 master                   41de9fdb  (upstream)
 clean                    8c585eca  (plan PR 5 merged via GitHub PR #4)
+pr-4-remove-ai-help      5cbe9c94  (plan PR 4, GitHub PR #5, pending merge)
 pr-5-remove-telemetry    f7b4c65b  (merged, kept for history)
 pr-2-remove-ads          aad08d23  (merged)
 ```
@@ -40,7 +41,9 @@ pr-2-remove-ads          aad08d23  (merged)
   `clean` as `64692596` (GitHub PR #3).
 - **Plan PR 5** — telemetry and automatic uploads — **merged** into `clean` as
   `8c585eca` (GitHub PR #4).
-- **Next: Plan PR 4 — AI help.**
+- **Plan PR 4** — AI help — **implemented** on `pr-4-remove-ai-help` as
+  `5cbe9c94` (GitHub PR #5), pending merge into `clean`.
+- **Next: Plan PR 3 — accounts, billing, and paid features.**
 
 Note: GitHub PR #4 was **plan PR 5**. Do not confuse the numbers when reading
 old notes.
@@ -57,7 +60,7 @@ old notes.
   change workflow triggers unless asked.
 - Updated `QUESTIONABLE_PRACTICES.md` and `fork/PR_PLAN.md`.
 
-## Next: Plan PR 4 — remove AI help
+## Plan PR 4 — remove AI help (implemented on `pr-4-remove-ai-help`)
 
 ### Goal
 

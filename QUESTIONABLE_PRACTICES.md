@@ -86,7 +86,7 @@ attribution.
 | FEX code map upload | `utils/FexCodeMaps.kt`, `api/CodeMapApi.kt` | After a session, uploads translated code maps to `/api/code-maps`. Metadata includes store, game ID/name, FEX version, device model/manufacturer, SoC, GPU, Android version, app version, session length, and FEX options. `fexCodeMapUploadEnabled` defaults to **true**. | PR #5 removes. |
 | FEX code page upload | `utils/FexCodePages.kt`, `api/CodePageApi.kt` | Uploads pages/blocks for game images and the game's program-file list. | PR #5 removes. |
 | Shader cache upload | `shadercache/FossilizeManager.kt` | Uploads recorded `.foz` shader databases through signed URLs. Metadata includes app version, GPU, driver, and display server. Runs after a session. | PR #5 removes uploads; downloads and replay stay. |
-| Support/AI report upload | `api/DebugReportApi.kt`, `ui/screen/support/SupportReportSubmitter.kt` | Uploads logs, logcat, performance files, and report text to `relay.gamenative.app` for support/AI help. | PR #3/PR #4 planned. |
+| Support/AI report upload | `api/DebugReportApi.kt`, `ui/screen/support/SupportReportSubmitter.kt` | Uploads logs, logcat, performance files, and report text to `relay.gamenative.app` for support/AI help. | PR #4 removes the AI relay; PR #3 removes account support. |
 | GOG recommendation seeds | `data/gog/GogSeedCollector.kt`, `GogRecommendationsRepository.kt` | Sends owned/played game IDs/titles to GOG's recommendations API, optionally with a GOG `user_id`, to build recommendations. | PR #2 removes affiliate; data-sharing decision still needed. |
 | Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
 | Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 planned. |
@@ -100,17 +100,17 @@ attribution.
 | Checkout and pending checkout | `api/PendingCheckout.kt`, `SupportUpgradeDialog.kt` | Creates guest/account checkout codes, polls them after the dialog closes, and persists them across restarts. | PR #3 planned. |
 | Support paywall/fair use | `ui/screen/support/SupportUpgradeDialog.kt` | Upgrade dialog for membership and support fair-use limits. | PR #3 planned. |
 | Donor/supporter surfaces | `SupportersDialog.kt`, `SupportersApi.kt`, `SupportersUtils.kt`, `ProfileDialog.kt`, `SystemMenu.kt` | Ko-fi supporter list and "Become a member" entry points. | PR #3 planned. |
-| Post-game pitches | `MainViewModel.onGameFeedbackResolved`, `PluviaMain` | Low ratings trigger an AI-debug offer; five-star/long sessions trigger a membership pitch. Cooldowns and "warm pitch" logic. | PR #3/PR #4 planned. |
+| Post-game pitches | `MainViewModel.onGameFeedbackResolved`, `PluviaMain` | Low ratings trigger an AI-debug offer; five-star/long sessions trigger a membership pitch. Cooldowns and "warm pitch" logic. | PR #4 removes the AI offer; PR #3 removes the pitch. |
 | Account-gated themes | `ThemeManagerDialog.kt` | Community theme browsing requires a GameNative account. | PR #3 planned. |
-| AI trial | `Membership.aiTrialOffered` / `aiTrialUsed`, `DebugPreRunDialog` | Free AI-help game tied to account/membership state. | PR #4 planned. |
+| AI trial | `Membership.aiTrialOffered` / `aiTrialUsed`, `DebugPreRunDialog` | Free AI-help game tied to account/membership state. | PR #4 removes. |
 
 ## 7. AI help and support
 
 | Practice | Where | What happens | Status |
 |---|---|---|---|
-| AI debug option/offers | `ui/enums/AppOptionMenuType.kt`, `BaseAppScreen.kt`, `MainViewModel.kt`, `GameOptionsPanel.kt` | Adds "AI debug run" to game options and offers it after short/failed sessions or low feedback. | PR #4 planned. |
-| AI support suggestions | `api/SupportSuggestion.kt`, `ui/screen/support/SupportSuggestion*` | Applies AI-suggested config changes and components. | PR #4 planned. |
-| AI pre-run/report dialogs | `ui/component/dialog/DebugPreRunDialog.kt`, `DebugReportDialog.kt`, `DebugReportUtils.kt` | Collects a debug run and uploads logs/report data for AI/support analysis. | PR #4 planned. |
+| AI debug option/offers | `ui/enums/AppOptionMenuType.kt`, `BaseAppScreen.kt`, `MainViewModel.kt`, `GameOptionsPanel.kt` | Adds "AI debug run" to game options and offers it after short/failed sessions or low feedback. | PR #4 removes. |
+| AI support suggestions | `api/SupportSuggestion.kt`, `ui/screen/support/SupportSuggestion*` | Applies AI-suggested config changes and components. | PR #4 removes the parser/card; `SupportSuggestionApplier` stays for Optimize. |
+| AI pre-run/report dialogs | `ui/component/dialog/DebugPreRunDialog.kt`, `DebugReportDialog.kt`, `DebugReportUtils.kt` | Collects a debug run and uploads logs/report data for AI/support analysis. | PR #4 removes the AI dialogs/upload; the local report builder stays for support and HTML5 diagnostics. |
 | AI analytics | Former `PluviaMain` AI tracking helpers | Sent AI offer/debug events to PostHog. | PR #5 removes the analytics; PR #4 removes the remaining AI flow. |
 
 ## 8. Credential and device-attestation concerns
@@ -197,7 +197,7 @@ lengths.
 |---|---|
 | Boot ads, affiliate links, UTM wishlist attribution, campaign tracking | PR #2 |
 | GameNative accounts, billing, checkout, supporters, paid support | PR #3 |
-| AI help/trial/support suggestions | PR #4 |
+| AI help/trial/support suggestions | PR #4 (implemented) |
 | PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 (implemented) |
 | Local FEX code-cache install name mismatch | Follow-up fix needed |
 | Line-ending-sensitive Optimize test | Follow-up fix needed |

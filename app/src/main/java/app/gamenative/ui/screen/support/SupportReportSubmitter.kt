@@ -2,12 +2,10 @@ package app.gamenative.ui.screen.support
 
 import android.content.Context
 import app.gamenative.R
-import androidx.compose.runtime.mutableStateOf
 import app.gamenative.api.AccountApi
 import app.gamenative.api.ApiResult
 import app.gamenative.api.SupportApi
 import app.gamenative.service.SupportReplyWatchService
-import app.gamenative.ui.component.dialog.state.DebugReportDialogState
 import app.gamenative.utils.DebugReportUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,8 +24,6 @@ object SupportReportSubmitter {
         data object LimitReached : Outcome()
         data class Failed(val reason: String) : Outcome()
     }
-
-    val progress = mutableStateOf<Float?>(null)
 
     private fun hasPaidTier(): Boolean =
         AccountApi.account.value?.tier.let { it == "basic" || it == "pro" || it == "patron" }
@@ -107,39 +103,5 @@ object SupportReportSubmitter {
         if (created !is ApiResult.Success) return outcomeOf(created) to null
         watchForReply(context, created.data, created.data.id, gameName)
         return Outcome.Sent(created.data.id) to SupportApi.Posted(null, created.data)
-    }
-
-    suspend fun submit(context: Context, state: DebugReportDialogState): Outcome {
-        val dir = File(state.reportDir)
-        val header: JSONObject = withContext(Dispatchers.IO) {
-            if (DebugReportUtils.writeIssueText(dir, state.issueText)) DebugReportUtils.readHeader(dir) else null
-        } ?: return Outcome.Failed("missing_report")
-        val logFile = DebugReportUtils.logFile(dir)
-        if (!logFile.exists()) return Outcome.Failed("missing_report")
-        val perfFile = DebugReportUtils.perfFile(dir)
-        val logcatFile = DebugReportUtils.logcatFile(dir)
-        val onProgress: (Float) -> Unit = { progress.value = it }
-        progress.value = 0f
-        try {
-            val target = SupportSession.conversationForRun(state.appId)
-            if (target != null) {
-                val text = state.issueText.trim().take(SupportApi.TEXT_MAX).ifEmpty { null }
-                val result = SupportApi.uploadFiles(target, text, header, logFile, perfFile, logcatFile, onProgress)
-                if (result is ApiResult.Success) {
-                    SupportSession.clearRun(state.appId)
-                    watchForReply(context, result.data.conversation, target, state.gameName)
-                    return Outcome.Sent(target)
-                }
-                if (result !is ApiResult.HttpError || (result.code != 403 && result.code != 404) || isLimit(result)) return outcomeOf(result)
-                SupportSession.clearRun(state.appId)
-                progress.value = 0f
-            }
-            val created = SupportApi.createConversation(header, logFile, perfFile, logcatFile, onProgress)
-            if (created !is ApiResult.Success) return outcomeOf(created)
-            watchForReply(context, created.data, created.data.id, state.gameName)
-            return Outcome.Sent(created.data.id)
-        } finally {
-            progress.value = null
-        }
     }
 }
