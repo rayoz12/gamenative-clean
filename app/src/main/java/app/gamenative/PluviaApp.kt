@@ -32,7 +32,6 @@ import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import com.google.android.play.core.splitcompat.SplitCompatApplication
-import app.gamenative.billing.PlayBilling
 import com.winlator.container.Container
 import com.winlator.inputcontrols.InputControlsManager
 import com.winlator.widget.InputControlsView
@@ -98,8 +97,6 @@ class PluviaApp : SplitCompatApplication() {
         PrefManager.init(this)
         app.gamenative.theme.ThemeManager.init(this) { spec -> app.gamenative.ui.theme.preloadThemeFont(spec.fontFile) }
         app.gamenative.theme.sound.SoundPackManager.init(this)
-        PlayBilling.init(this)
-        app.gamenative.api.PendingCheckout.init(this)
         NexusAuthManager.initialize(this)
         FrontendSyncManager.init(this)
 

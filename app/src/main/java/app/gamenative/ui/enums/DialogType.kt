@@ -36,7 +36,6 @@ enum class DialogType(val icon: ImageVector? = null, val defaultFocus: DialogDef
     UPDATE_VERIFY_CONFIRM(defaultFocus = DialogDefaultFocus.Confirm),
     RESET_CONTAINER_CONFIRM,
     
-    GAME_FEEDBACK,
     SAVE_CONTAINER_CONFIG(defaultFocus = DialogDefaultFocus.Confirm),
     APP_UPDATE,
     EXECUTABLE_NOT_FOUND,

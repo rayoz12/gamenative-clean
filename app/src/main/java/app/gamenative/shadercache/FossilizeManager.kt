@@ -7,7 +7,7 @@ import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.api.ApiResult
 import app.gamenative.api.ShaderCacheApi
-import app.gamenative.api.SupportApi
+import app.gamenative.api.SignedDownload
 import app.gamenative.data.DownloadInfo
 import app.gamenative.db.dao.AmazonGameDao
 import app.gamenative.db.dao.AppInfoDao
@@ -296,7 +296,7 @@ object FossilizeManager {
         if (remaining <= 0 || shouldStop()) return null
         // Cancelled and joined so the .part file is no longer written once this returns.
         val result = awaitWork(remaining, shouldStop, cancelOnStop = true) {
-            SupportApi.downloadSigned(
+            SignedDownload.downloadSigned(
                 served.url,
                 partial,
                 if (served.size > 0) served.size else MAX_TRANSFER_BYTES,
@@ -342,7 +342,7 @@ object FossilizeManager {
         return try {
             target.copyTo(partial, overwrite = true)
             val tail = awaitWork(timeoutMs, shouldStop, cancelOnStop = true) {
-                SupportApi.downloadSignedTail(served.url, partial, have, served.size - have, client = Net.launchDownload)
+                SignedDownload.downloadSignedTail(served.url, partial, have, served.size - have, client = Net.launchDownload)
             }
             val extended = tail is ApiResult.Success && partial.length() == served.size &&
                 sha256(partial).equals(served.sha256, ignoreCase = true)
@@ -455,7 +455,7 @@ object FossilizeManager {
         val partial = File(dir, target.name + ".part")
         var shown = -1
         val result = withTimeoutOrNull(timeoutMs) {
-            SupportApi.downloadSigned(
+            SignedDownload.downloadSigned(
                 served.url,
                 partial,
                 if (served.size > 0) served.size else MAX_TRANSFER_BYTES,

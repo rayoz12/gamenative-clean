@@ -1,7 +1,6 @@
 package app.gamenative.ui.screen.support
 
 import android.content.Context
-import app.gamenative.api.SupportFilesRequest
 import app.gamenative.data.GameSource
 import app.gamenative.service.SteamService
 import app.gamenative.utils.ContainerUtils
@@ -18,7 +17,17 @@ import kotlinx.coroutines.Job
 object SupportGameFiles {
 
     const val PATCH_DIR = ".gamenative-patch"
+    private const val INSTALL_ROOT = "."
+    private const val MAX_DEPTH = 2
     private const val BUFFER = 256 * 1024
+    private val PATH = Regex("""^[^\\/:*?"<>|][^:*?"<>|]{0,255}$""")
+
+    private fun isSafePath(path: String): Boolean {
+        if (!PATH.matches(path)) return false
+        if (path.any { it.code < 0x20 }) return false
+        val segments = path.split('/', '\\')
+        return segments.none { it.isEmpty() || it == "." || it == ".." }
+    }
 
     fun installRoot(context: Context, appId: String): File? {
         val path = when (ContainerUtils.extractGameSourceFromContainerId(appId)) {
@@ -115,7 +124,7 @@ object SupportGameFiles {
     }
 
     fun resolve(roots: Roots, path: String): File? {
-        if (!SupportFilesRequest.isSafePath(path)) return null
+        if (!isSafePath(path)) return null
         val located = locate(path)
         val userRoot = located.root ?: return resolve(roots.install, path)
         if (located.rest.isEmpty()) return null
@@ -129,7 +138,7 @@ object SupportGameFiles {
     }
 
     fun resolveDir(roots: Roots, path: String): File? {
-        val dir = if (path == SupportFilesRequest.INSTALL_ROOT) roots.install else resolve(roots, path)
+        val dir = if (path == INSTALL_ROOT) roots.install else resolve(roots, path)
         return dir?.takeIf { it.isDirectory }
     }
 
@@ -137,7 +146,7 @@ object SupportGameFiles {
         val entries = mutableListOf<ListingEntry>()
         var truncated = false
         var level = listOf(dir to "")
-        for (step in 1..depth.coerceIn(1, SupportFilesRequest.MAX_DEPTH)) {
+        for (step in 1..depth.coerceIn(1, MAX_DEPTH)) {
             val next = mutableListOf<Pair<File, String>>()
             for ((folder, prefix) in level) {
                 val children = folder.listFiles()?.sortedBy { it.name.lowercase() } ?: continue
@@ -162,7 +171,7 @@ object SupportGameFiles {
     }
 
     private fun resolve(root: File, path: String): File? {
-        if (!SupportFilesRequest.isSafePath(path)) return null
+        if (!isSafePath(path)) return null
         val segments = path.replace('\\', '/').split('/')
         if (segments.first().equals(PATCH_DIR, ignoreCase = true)) return null
         return walk(root, segments).takeIf { inside(root, it) }

@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import app.gamenative.BuildConfig
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
-import app.gamenative.billing.Membership
 import app.gamenative.data.GameProcessInfo
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryPlayHistory
@@ -33,12 +32,9 @@ import app.gamenative.utils.CustomGameScanner
 import app.gamenative.ui.data.MainState
 import app.gamenative.ui.enums.ConnectionState
 import app.gamenative.ui.screen.PluviaScreen
-import app.gamenative.ui.screen.support.SupportAppliedRun
 import app.gamenative.utils.BootProgress
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.PreInstallSteps
-import app.gamenative.utils.DebugReportUtils
-import app.gamenative.utils.DebugRunParamsHolder
 import app.gamenative.utils.IntentLaunchManager
 import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.UpdateInfo
@@ -53,7 +49,6 @@ import java.nio.file.Paths
 import javax.inject.Inject
 import kotlin.io.path.name
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import app.gamenative.service.cloud.CloseSyncTracker
 import kotlinx.coroutines.Job
@@ -79,40 +74,13 @@ class MainViewModel @Inject constructor(
 
     companion object {
         private const val KEY_CURRENT_SCREEN_ROUTE = "current_screen_route"
-        private const val MIN_WARM_PITCH_SESSION_MS = 7 * 60 * 1000L
-        private const val WARM_PITCH_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000L
         private const val BOOT_GAME_SEEN_GRACE_MS = 15_000L
-        private const val LOW_RATING_MAX = 3
-        private val FAILURE_TAGS = setOf("does_not_open", "no_graphics", "directx_error")
 
         var gamePlayedThisSession = false
             private set
     }
 
-    private var gameSessionStartTime = 0L
     private var bootAwaitingGameWindow = false
-    private var pendingWarmPitch: Pair<String, Boolean>? = null
-
-    private fun warmPitchAllowed(): Boolean {
-        if (!Membership.canPitch()) return false
-        return System.currentTimeMillis() - PrefManager.lastWarmPitchTime >= WARM_PITCH_COOLDOWN_MS
-    }
-
-    fun onGameFeedbackResolved(rating: Int?, tags: Set<String> = emptySet()) {
-        val (appId, sessionLongEnough) = pendingWarmPitch ?: return
-        pendingWarmPitch = null
-        if (rating != null && (rating <= LOW_RATING_MAX || tags.any { it in FAILURE_TAGS })) return
-        val trigger = when {
-            rating == 5 -> "five_star"
-            rating == null && sessionLongEnough -> "long_session"
-            else -> return
-        }
-        if (!warmPitchAllowed()) return
-        viewModelScope.launch {
-            _uiEvent.send(MainUiEvent.ShowMembershipPitch(appId, trigger))
-        }
-    }
-
     sealed class MainUiEvent {
         data object OnBackPressed : MainUiEvent()
         data object OnLoggedOut : MainUiEvent()
@@ -120,10 +88,6 @@ class MainViewModel @Inject constructor(
         data class ExternalGameLaunch(val appId: String, val execArgs: String?) : MainUiEvent()
         data class OnLogonEnded(val result: LoginResult) : MainUiEvent()
         data class SteamDisconnected(val isTerminal: Boolean) : MainUiEvent()
-        data object ShowDiscordSupportDialog : MainUiEvent()
-        data class ShowGameFeedbackDialog(val appId: String) : MainUiEvent()
-        data class ShowMembershipPitch(val appId: String, val trigger: String) : MainUiEvent()
-        data class DebugRunReportReady(val appId: String) : MainUiEvent()
         data class UbisoftExit(val appId: String, val outcome: app.gamenative.service.ubisoft.UbisoftExitOutcome) : MainUiEvent()
         data object ServiceReady : MainUiEvent()
     }
@@ -133,10 +97,6 @@ class MainViewModel @Inject constructor(
 
     private val _uiEvent = Channel<MainUiEvent>()
     val uiEvent = _uiEvent.receiveAsFlow()
-
-    private val pendingDebugReports = mutableMapOf<String, Deferred<File?>>()
-
-    fun pendingDebugReport(appId: String): Deferred<File?>? = pendingDebugReports[appId]
 
     private val _offline = MutableStateFlow(false)
     val isOffline: StateFlow<Boolean> get() = _offline
@@ -307,7 +267,6 @@ class MainViewModel @Inject constructor(
             PluviaScreen.Home.route -> PluviaScreen.Home
             PluviaScreen.XServer.route -> PluviaScreen.XServer
             PluviaScreen.Settings.route -> PluviaScreen.Settings
-            PluviaScreen.Support.route -> PluviaScreen.Support
             PluviaScreen.Chat.route -> PluviaScreen.Chat
             else -> null
         }
@@ -484,7 +443,6 @@ class MainViewModel @Inject constructor(
             currentScreen.startsWith(PluviaScreen.Home.route) -> PluviaScreen.Home
             currentScreen == PluviaScreen.XServer.route -> PluviaScreen.XServer
             currentScreen == PluviaScreen.Settings.route -> PluviaScreen.Settings
-            currentScreen == PluviaScreen.Support.route -> PluviaScreen.Support
             currentScreen.startsWith("chat") -> PluviaScreen.Chat
             else -> PluviaScreen.LoginUser
         }
@@ -566,17 +524,9 @@ class MainViewModel @Inject constructor(
     }
 
     fun launchAppWithArgs(context: Context, appId: String, execArgs: String?) {
-        gameSessionStartTime = System.currentTimeMillis()
         gamePlayedThisSession = true
-        PrefManager.hasAttemptedGameLaunch = true
         // Show booting splash before launching the app
         viewModelScope.launch {
-            _state.value.takeIf { !it.debugRun && !it.bootToContainer && !it.testGraphics && !it.diagnostics }?.let {
-                withContext(Dispatchers.IO) { SupportAppliedRun.pending(context, appId) }?.let { pending ->
-                    DebugRunParamsHolder.set(appId, pending.run)
-                    setDebugRun(true)
-                }
-            }
             viewModelScope.launch(Dispatchers.IO) {
                 libraryPlayHistoryDao.upsert(
                     LibraryPlayHistory(
@@ -709,14 +659,6 @@ class MainViewModel @Inject constructor(
                 SteamService.notifyRunningProcesses()
 
                 val steamHostFailure = app.gamenative.ui.screen.xserver.SteamHostStatusWatch.takeFailure()
-                val debugRun = _state.value.debugRun
-                if (debugRun) {
-                    setDebugRun(false)
-                    pendingDebugReports[appId] = viewModelScope.async {
-                        DebugReportUtils.createPendingReport(context, appId)
-                    }
-                    _uiEvent.send(MainUiEvent.DebugRunReportReady(appId))
-                }
 
                 handleExitCloudSync(context, appId, gameId)
                 closeSync.complete()
@@ -725,20 +667,6 @@ class MainViewModel @Inject constructor(
                 if (hadTemporaryOverride) {
                     PluviaApp.events.emit(AndroidEvent.PromptSaveContainerConfig(appId))
                     // Dialog handler in PluviaMain manages the save/discard logic
-                }
-
-                // After app closes, check if we need to show the feedback dialog
-                // Show feedback if: first time running this game OR config was changed
-                val sessionLengthMs = if (gameSessionStartTime > 0) {
-                    System.currentTimeMillis() - gameSessionStartTime
-                } else {
-                    0L
-                }
-                val sessionLongEnough = sessionLengthMs >= MIN_WARM_PITCH_SESSION_MS
-                gameSessionStartTime = 0L
-
-                if (debugRun) {
-                    return@launch
                 }
 
                 // the game screen already showed why steamhost gave up; no crash-help offer for it.
@@ -764,43 +692,6 @@ class MainViewModel @Inject constructor(
                     }
                 }
 
-                var feedbackRequested = false
-                try {
-                    // Show feedback for all stores except custom games.
-                    val feedbackGameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
-                    if (feedbackGameSource != GameSource.CUSTOM_GAME) {
-                        val container = ContainerUtils.getContainer(context, appId)
-
-                        val shown = container.getExtra("discord_support_prompt_shown", "false") == "true"
-                        val configChanged = container.getExtra("config_changed", "false") == "true"
-                        if (!shown) {
-                            container.putExtra("discord_support_prompt_shown", "true")
-                            container.saveData()
-                            feedbackRequested = true
-                            _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
-                        }
-
-                        // Only show feedback if container config was changed before this game run
-                        if (configChanged) {
-                            // Clear the flag
-                            container.putExtra("config_changed", "false")
-                            container.saveData()
-                            // Show the feedback dialog
-                            feedbackRequested = true
-                            _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
-                        }
-                    } else {
-                        Timber.d("Custom game detected, not showing feedback")
-                    }
-                } catch (e: Exception) {
-                    Timber.w(e, "Failed to check/update feedback dialog state for $appId")
-                }
-
-                if (feedbackRequested) {
-                    pendingWarmPitch = appId to sessionLongEnough
-                } else if (sessionLongEnough && warmPitchAllowed()) {
-                    _uiEvent.send(MainUiEvent.ShowMembershipPitch(appId, "long_session"))
-                }
             } finally {
                 onComplete?.invoke()
             }

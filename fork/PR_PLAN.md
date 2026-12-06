@@ -161,6 +161,22 @@ toggles and dead UI.
 
 ## PR 3 — Remove GameNative accounts, billing, and paid features
 
+> **Status: implemented on `pr-3-remove-accounts` (GitHub PR #6), pending merge.**
+>
+> Decisions taken during implementation:
+>
+> - Optimize was removed entirely. Its engine had no local rung source; every
+>   new step came from `/api/optimize/next-rung`, so it could not work without
+>   the account-backed server. Local diagnostics, power control, and session
+>   reports remain.
+> - Account-backed support was removed with the account. The game-options
+>   “Get support” entry stays as the plain Discord community link.
+> - Community theme browsing, uploading, sharing, reporting, and deleting were
+>   removed with the account UI. Installed/custom themes and the DeckThemes
+>   store remain; the community client is anonymous.
+> - Shader-cache downloads keep the signed-URL downloader in
+>   `api/SignedDownload.kt`.
+
 ### Scope
 Remove the entire GameNative account and monetization stack. The fork must ship
 no sign-up, account, plan, trial, checkout, subscription, tip, donor list, paid
@@ -483,8 +499,7 @@ the equivalent of making a new Wine prefix with a specific runtime configuration
 1. PR 2 (advertising and promotion) — merged
 2. PR 5 (telemetry and automatic uploads) — implemented, pending merge
 3. PR 4 (AI help) — implemented on `pr-4-remove-ai-help` (GitHub PR #5), pending merge
-4. PR 3 (accounts, billing, and paid features; split into 3a/3b if needed)
+4. PR 3 (accounts, billing, and paid features) — implemented on `pr-3-remove-accounts` (GitHub PR #6), pending merge
 
-PR 3a (paid/account UI) can start earlier, but delete `AccountApi` only after
-PR 4 removes its remaining consumers. PR 5 removed the Optimize event upload
-but kept the account-backed `next-rung`/`outcome` calls for PR 3 to remove.
+PR 5 removed the Optimize event upload. PR 3 removed the remaining
+account-backed `next-rung`/`outcome` calls and the Optimize UI entirely.

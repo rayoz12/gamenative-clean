@@ -7,7 +7,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -68,7 +67,6 @@ import app.gamenative.enums.SaveLocation
 import app.gamenative.enums.SyncResult
 import app.gamenative.events.AndroidEvent
 import app.gamenative.gamefixes.GameFixesRegistry
-import app.gamenative.optimize.OptimizeController
 import app.gamenative.service.ActiveGameRegistry
 import app.gamenative.service.SteamService
 import app.gamenative.service.download.SteamDownloadMode
@@ -93,15 +91,9 @@ import app.gamenative.ui.component.ConnectionStatusBanner
 import app.gamenative.ui.component.GameInviteOverlay
 import app.gamenative.service.epic.EpicService
 import app.gamenative.service.gog.GOGService
-import app.gamenative.billing.Membership
-import app.gamenative.api.SupportApi
-import app.gamenative.ui.component.dialog.AccountSignInDialog
-import app.gamenative.ui.component.dialog.OptimizeCardHost
 import app.gamenative.ui.component.dialog.ContainerConfigDialog
-import app.gamenative.ui.component.dialog.GameFeedbackDialog
 import app.gamenative.ui.component.dialog.LoadingDialog
 import app.gamenative.ui.component.dialog.MessageDialog
-import app.gamenative.ui.component.dialog.state.GameFeedbackDialogState
 import app.gamenative.ui.component.dialog.state.MessageDialogState
 import app.gamenative.ui.components.BootingSplash
 import app.gamenative.ui.enums.AppOptionMenuType
@@ -116,12 +108,7 @@ import app.gamenative.ui.screen.HomeScreen
 import app.gamenative.ui.screen.PluviaScreen
 import app.gamenative.ui.screen.login.UserLoginScreen
 import app.gamenative.ui.screen.settings.SettingsScreen
-import app.gamenative.ui.screen.support.SnackbarActionContent
-import app.gamenative.ui.screen.support.SupportReplyEffects
-import app.gamenative.ui.screen.support.SupportScreen
-import app.gamenative.ui.screen.support.SupportRunFollowUp
-import app.gamenative.ui.screen.support.SupportSession
-import app.gamenative.ui.screen.support.SupportUpgradeDialog
+import app.gamenative.ui.component.SnackbarActionContent
 import app.gamenative.ui.screen.xserver.XServerScreen
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.LocalSnackbarHostController
@@ -134,7 +121,6 @@ import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.PlatformAuthUtils
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.ManifestInstaller
-import app.gamenative.utils.GameFeedbackUtils
 import app.gamenative.utils.IntentLaunchManager
 import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.UpdateChecker
@@ -156,7 +142,6 @@ import com.winlator.xenvironment.ImageFsInstaller
 import `in`.dragonbra.javasteam.protobufs.steamclient.SteammessagesClientObjects.ECloudPendingRemoteOperation
 import dagger.hilt.android.EntryPointAccessors
 import java.io.File
-import java.security.SecureRandom
 import java.util.Locale
 import java.util.Date
 import java.util.EnumSet
@@ -319,36 +304,6 @@ private fun consumePendingSteamLoginError(context: Context) {
     SnackbarManager.show(context.getString(R.string.intent_launch_steam_login_failed))
 }
 
-private const val LAUNCH_PITCH_COOLDOWN_MS = 5 * 24 * 60 * 60 * 1000L
-
-private fun startDebugRun(
-    context: Context,
-    viewModel: MainViewModel,
-    appId: String,
-    isOffline: Boolean,
-    setMessageDialogState: (MessageDialogState) -> Unit,
-) {
-    if (appId.isEmpty()) return
-    viewModel.setLaunchedAppId(appId)
-    viewModel.setBootToContainer(false)
-    viewModel.setTestGraphics(false)
-    viewModel.setDiagnostics(false)
-    viewModel.setDebugRun(true)
-    val offline = isLaunchOffline(isOffline)
-    viewModel.setOffline(offline)
-    preLaunchApp(
-        context = context,
-        appId = appId,
-        setLoadingDialogVisible = viewModel::setLoadingDialogVisible,
-        setLoadingProgress = viewModel::setLoadingDialogProgress,
-        setLoadingMessage = viewModel::setLoadingDialogMessage,
-        setMessageDialogState = setMessageDialogState,
-        onSuccess = viewModel::launchApp,
-        isOffline = offline,
-        bootToContainer = false,
-    )
-}
-
 /** Starts the game again after the Ubisoft stand-in asked for a new session. */
 private fun relaunchUbisoft(
     context: Context,
@@ -394,23 +349,6 @@ fun PluviaMain(
         mutableStateOf(MessageDialogState(false))
     }
     val setMessageDialogState: (MessageDialogState) -> Unit = { msgDialogState = it }
-    var membershipPitchTrigger by rememberSaveable { mutableStateOf("launch") }
-
-    var gameFeedbackState by rememberSaveable(stateSaver = GameFeedbackDialogState.Saver) {
-        mutableStateOf(GameFeedbackDialogState(false))
-    }
-
-    var membershipPlansVisible by rememberSaveable { mutableStateOf(false) }
-    var membershipSignInVisible by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) { Membership.refresh() }
-    val plansRequested by Membership.plansRequested
-    LaunchedEffect(plansRequested) {
-        if (plansRequested) {
-            Membership.plansRequested.value = false
-            membershipPlansVisible = true
-        }
-    }
-
     var hasBack by rememberSaveable { mutableStateOf(navController.previousBackStackEntry?.destination?.route != null) }
 
     var isConnecting by rememberSaveable { mutableStateOf(false) }
@@ -735,48 +673,6 @@ fun PluviaMain(
                     }
                 }
 
-                MainViewModel.MainUiEvent.ShowDiscordSupportDialog -> {
-                    msgDialogState = MessageDialogState(
-                        visible = true,
-                        type = DialogType.DISCORD,
-                        title = context.getString(R.string.main_discord_support_title),
-                        message = context.getString(R.string.main_discord_support_message),
-                        confirmBtnText = context.getString(R.string.main_open_discord),
-                        dismissBtnText = context.getString(R.string.close),
-                    )
-                }
-
-                is MainViewModel.MainUiEvent.ShowGameFeedbackDialog -> {
-                    gameFeedbackState = GameFeedbackDialogState(
-                        visible = true,
-                        appId = event.appId,
-                    )
-                }
-
-                is MainViewModel.MainUiEvent.ShowMembershipPitch -> {
-                    val gameName = ContainerUtils.resolveGameName(event.appId)
-                    PrefManager.lastWarmPitchTime = System.currentTimeMillis()
-                    membershipPitchTrigger = event.trigger
-                    msgDialogState = MessageDialogState(
-                        visible = true,
-                        type = DialogType.SUPPORT,
-                        title = if (event.trigger == "five_star") {
-                            context.getString(R.string.pitch_five_star_title, gameName)
-                        } else {
-                            context.getString(R.string.pitch_session_title, gameName)
-                        },
-                        message = Membership.pitchMessage(context),
-                        confirmBtnText = context.getString(R.string.main_join_kofi),
-                        dismissBtnText = context.getString(R.string.close),
-                    )
-                }
-
-                is MainViewModel.MainUiEvent.DebugRunReportReady -> {
-                    val runConversationId = SupportSession.conversationForRun(event.appId) ?: return@collect
-                    SupportRunFollowUp.start(context, event.appId, runConversationId, viewModel.pendingDebugReport(event.appId))
-                    SupportSession.pendingConversationId.value = runConversationId
-                }
-
                 is MainViewModel.MainUiEvent.UbisoftExit -> {
                     val outcome = event.outcome
                     if (outcome !is UbisoftExitOutcome.Failed &&
@@ -929,23 +825,13 @@ fun PluviaMain(
         )
     }
 
-    // Listen for game feedback request
-    val onShowGameFeedback: (AndroidEvent.ShowGameFeedback) -> Unit = { event ->
-        gameFeedbackState = GameFeedbackDialogState(
-            visible = true,
-            appId = event.appId,
-        )
-    }
-
     LaunchedEffect(Unit) {
         PluviaApp.events.on<AndroidEvent.PromptSaveContainerConfig, Unit>(onPromptSaveConfig)
-        PluviaApp.events.on<AndroidEvent.ShowGameFeedback, Unit>(onShowGameFeedback)
     }
 
     DisposableEffect(Unit) {
         onDispose {
             PluviaApp.events.off<AndroidEvent.PromptSaveContainerConfig, Unit>(onPromptSaveConfig)
-            PluviaApp.events.off<AndroidEvent.ShowGameFeedback, Unit>(onShowGameFeedback)
         }
     }
 
@@ -955,32 +841,6 @@ fun PluviaMain(
     val onConfirmClick: (() -> Unit)?
     var onActionClick: (() -> Unit)? = null
     when (msgDialogState.type) {
-        DialogType.DISCORD -> {
-            onConfirmClick = {
-                setMessageDialogState(MessageDialogState(false))
-                uriHandler.openUri("https://discord.gg/2hKv4VfZfE")
-            }
-            onDismissClick = {
-                setMessageDialogState(MessageDialogState(false))
-            }
-            onDismissRequest = {
-                setMessageDialogState(MessageDialogState(false))
-            }
-        }
-
-        DialogType.SUPPORT -> {
-            onConfirmClick = {
-                msgDialogState = MessageDialogState(visible = false)
-                membershipPlansVisible = true
-            }
-            onDismissRequest = {
-                msgDialogState = MessageDialogState(visible = false)
-            }
-            onDismissClick = {
-                msgDialogState = MessageDialogState(visible = false)
-            }
-        }
-
         DialogType.SYNC_CONFLICT -> {
             onConfirmClick = {
                 preLaunchApp(
@@ -1434,18 +1294,6 @@ fun PluviaMain(
     LaunchedEffect(state.currentScreen == PluviaScreen.XServer) {
         ThemeManager.setGameRunning(state.currentScreen == PluviaScreen.XServer)
     }
-    SupportReplyEffects(
-        gameRunning = state.currentScreen == PluviaScreen.XServer,
-        canOpenSupport = state.currentScreen == PluviaScreen.Home ||
-            state.currentScreen == PluviaScreen.Settings ||
-            state.currentScreen == PluviaScreen.Chat,
-        hostState = snackbarController.hostState,
-        onOpenConversation = { conversationId ->
-            SupportSession.pendingConversationId.value = conversationId
-            navController.navigate(PluviaScreen.Support.route) { launchSingleTop = true }
-        },
-    )
-
     BackHandler(enabled = state.loadingDialogVisible && !SteamService.keepAlive) {
         // TODO: Make prelaunch/loading operations cancellable so Back can exit safely.
     }
@@ -1535,108 +1383,6 @@ fun PluviaMain(
                     )
                 }
             }
-
-            GameFeedbackDialog(
-                state = gameFeedbackState,
-                onStateChange = { gameFeedbackState = it },
-                onSubmit = { feedbackState ->
-                    Timber.d(
-                        "GameFeedback: onSubmit called with rating=${feedbackState.rating}, tags=${feedbackState.selectedTags}, text=${
-                            feedbackState.feedbackText.take(
-                                20,
-                            )
-                        }",
-                    )
-                    try {
-                        // Get the container for the app
-                        val appId = feedbackState.appId
-                        Timber.d("GameFeedback: Got appId=$appId")
-
-                        // Submit feedback via worker API
-                        Timber.d("GameFeedback: Starting coroutine for submission")
-                        viewModel.viewModelScope.launch {
-                            Timber.d("GameFeedback: Inside coroutine scope")
-                            try {
-                                Timber.d("GameFeedback: Calling submitGameFeedback with rating=${feedbackState.rating}")
-                                val result = GameFeedbackUtils.submitGameFeedback(
-                                    context = context,
-                                    appId = appId,
-                                    rating = feedbackState.rating,
-                                    tags = feedbackState.selectedTags.toList(),
-                                    notes = feedbackState.feedbackText.takeIf { it.isNotBlank() },
-                                )
-
-                                Timber.d("GameFeedback: Submission returned $result")
-                                if (result) {
-                                    Timber.d("GameFeedback: Showing success snackbar")
-                                    SnackbarManager.show("Thank you for your feedback!")
-                                } else {
-                                    Timber.d("GameFeedback: Showing failure snackbar")
-                                    SnackbarManager.show("Failed to submit feedback")
-                                }
-                            } catch (e: Exception) {
-                                Timber.e(e, "GameFeedback: Error submitting game feedback")
-                                SnackbarManager.show("Error submitting feedback")
-                            }
-                        }
-                    } catch (e: Exception) {
-                        Timber.e(e, "GameFeedback: Error preparing game feedback")
-                        SnackbarManager.show("Failed to submit feedback")
-                    } finally {
-                        // Close the dialog regardless of success
-                        Timber.d("GameFeedback: Closing dialog")
-                        gameFeedbackState = GameFeedbackDialogState(visible = false)
-                        viewModel.onGameFeedbackResolved(feedbackState.rating, feedbackState.selectedTags)
-                    }
-                },
-                onDismiss = {
-                    gameFeedbackState = GameFeedbackDialogState(visible = false)
-                    viewModel.onGameFeedbackResolved(null)
-                },
-                onDiscordSupport = {
-                    uriHandler.openUri("https://discord.gg/2hKv4VfZfE")
-                },
-            )
-
-            val openDiscordConnect: () -> Unit = {
-                val nonce = ByteArray(16).also { SecureRandom().nextBytes(it) }
-                    .joinToString("") { "%02x".format(it) }
-                PrefManager.discordOauthNonce = nonce
-                CustomTabsIntent.Builder()
-                    .setShowTitle(true)
-                    .build()
-                    .launchUrl(context, Uri.parse("${SupportApi.OAUTH_START_URL}?app_state=$nonce"))
-            }
-
-            SupportUpgradeDialog(
-                visible = membershipPlansVisible,
-                reason = SupportApi.REASON_MEMBERSHIP,
-                onPlanChanged = { membershipPlansVisible = false },
-                onDismiss = { membershipPlansVisible = false },
-                onSignIn = {
-                    membershipPlansVisible = false
-                    membershipSignInVisible = true
-                },
-                onConnectDiscord = openDiscordConnect,
-            )
-
-            AccountSignInDialog(
-                visible = membershipSignInVisible,
-                onSignedIn = {
-                    membershipSignInVisible = false
-                    if (!Membership.isMember()) membershipPlansVisible = true
-                },
-                onDismiss = {
-                    membershipSignInVisible = false
-                    if (!Membership.isMember()) membershipPlansVisible = true
-                },
-            )
-
-            OptimizeCardHost(
-                gameRunning = state.currentScreen == PluviaScreen.XServer,
-                blocked = msgDialogState.visible || gameFeedbackState.visible ||
-                    membershipPlansVisible || membershipSignInVisible,
-            )
 
             Box(modifier = Modifier.zIndex(10f)) {
                 BootingSplash(
@@ -1750,22 +1496,6 @@ fun PluviaMain(
                                     title = context.getString(R.string.main_recent_crash_title),
                                     message = context.getString(R.string.main_recent_crash_message),
                                     confirmBtnText = context.getString(R.string.ok),
-                                )
-                            } else if (Membership.canPitch() &&
-                                PrefManager.hasAttemptedGameLaunch &&
-                                !MainViewModel.gamePlayedThisSession &&
-                                System.currentTimeMillis() - PrefManager.lastLaunchPitchTime >= LAUNCH_PITCH_COOLDOWN_MS
-                            ) {
-                                viewModel.setAnnoyingDialogShown(true)
-                                PrefManager.lastLaunchPitchTime = System.currentTimeMillis()
-                                membershipPitchTrigger = "launch"
-                                msgDialogState = MessageDialogState(
-                                    visible = true,
-                                    type = DialogType.SUPPORT,
-                                    title = context.getString(R.string.main_thank_you_title),
-                                    message = Membership.pitchMessage(context),
-                                    confirmBtnText = context.getString(R.string.main_join_kofi),
-                                    dismissBtnText = context.getString(R.string.close),
                                 )
                             }
                         }
@@ -1992,15 +1722,6 @@ fun PluviaMain(
                         onAppTheme = viewModel::setTheme,
                         onPaletteStyle = viewModel::setPalette,
                         onBack = { navController.navigateUp() },
-                    )
-                }
-
-                composable(route = PluviaScreen.Support.route) {
-                    SupportScreen(
-                        onBack = { navController.navigateUp() },
-                        onStartDebugRun = { appId ->
-                            startDebugRun(context, viewModel, appId, viewModel.isOffline.value, setMessageDialogState)
-                        },
                     )
                 }
             }
@@ -2298,15 +2019,6 @@ fun preLaunchApp(
             GameFixesRegistry.applyFor(context, appId, container)
         } catch (e: Exception) {
             Timber.tag("GameFixes").w(e, "Game fixes failed in preLaunchApp")
-        }
-
-        if (!bootToContainer && !useTemporaryOverride) {
-            OptimizeController.beforeLaunch(context, appId, container) { progress, label ->
-                setLoadingMessage(context.getString(R.string.main_downloading_entry, label))
-                setLoadingProgress(if (progress < 0) -1f else progress)
-            }
-        } else {
-            OptimizeController.resetTelemetry()
         }
 
         val gameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
