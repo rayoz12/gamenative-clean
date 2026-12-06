@@ -1,63 +1,59 @@
 # GameNative Clean Fork
 
-A privacy-first fork of [GameNative](https://github.com/utkarshdalal/GameNative). It runs the PC games you already own through Steam, Epic, GOG, and Amazon on Android.
+Fork of [GameNative](https://github.com/utkarshdalal/GameNative) with ads, tracking, GameNative accounts, and paid features removed. Runs owned PC games from Steam, Epic, GOG, and Amazon on Android.
 
-No ads. No GameNative account. No telemetry. No paid upsells.
+## Removed or disabled
 
-## Dark patterns removed or disabled
+**Ads and sponsorships**
 
-**Ads and monetization**
-
-- Boot-screen sponsor cards, quizzes, videos, and impression/dwell tracking
-- Server-driven "featured" campaigns, paid CTAs, and sponsored placements
-- CJ affiliate wrappers, referral sub-IDs, click IDs, and campaign attribution
-- Hidden WebView Steam wishlist automation with UTM tracking
-- GameNative accounts, memberships, trials, and Play Billing/RevenueCat checkout
-- Paid Optimize tuning
-- Checkout polling, supporter/donor surfaces, and post-game money pitches
-- Ko-fi, membership, and sponsor links
+- Boot-screen ads, quizzes, videos, and impression tracking
+- Pre and post game ads and sponsorships
+- Featured campaigns, paid placements, and call-to-action buttons
+- Affiliate links, referral IDs, click IDs, and campaign attribution
+- Hidden Steam wishlist automation and UTM tracking
+- Membership, billing, checkout, and supporter/donor UI
 
 **Tracking and uploads**
 
-- PostHog analytics and the usage-analytics setting
-- Conversion tracking that still fired when analytics was off
-- Device/GPU/power super-properties
-- FEX code-map and code-page uploads
-- Automatic shader-cache uploads
+- PostHog analytics
+- Conversion tracking that ran with analytics off
+- Device, GPU, and power properties
+- FEX code map and code page uploads
+- Automatic shader cache uploads
 - HTML5 session telemetry
 - Optimize event uploads
 
-**AI, gates, and support funnels**
+**Accounts, AI, and paid features**
 
-- AI help, AI trials, and AI support suggestions
-- AI debug/report uploads
+- GameNative accounts, sign-in, profiles, plans, and Discord linking
+- AI help, AI trials, AI support, and AI debug/report uploads
+- Paid Optimize tuning
 - Account-gated community themes and account-backed support
-- Account sign-in, profiles, plans, and Discord linking
 
 **Device attestation**
 
-- Play Integrity tokens and warm-up
-- Hardware key attestation (nonce + certificate chain)
-- Signing-certificate fingerprinting
-- `X-Integrity-Token`, `signingCertSha256`, `nonce`, and `attestationChain` request fields
+- Play Integrity
+- Hardware key attestation
+- Signing certificate fingerprinting
+- `X-Integrity-Token`, `signingCertSha256`, `nonce`, and `attestationChain`
 
-**Engagement dark patterns**
+**Defaults changed**
 
-- Recommendations on by default; now opt-in and hidden when off
-- Automatic compatibility, device-stat, and GPU-stat prefetches
-- Automatic known-config application; now off by default
-- Automatic shader-cache pool checks at startup; now off by default
+- Recommendations: off by default, tab hidden when off
+- Compatibility and device/GPU stat requests: no automatic prefetch
+- Known-config apply: off by default
+- Shader-cache startup check: off by default
 
 ## Kept
 
-- Steam, Epic, GOG, and Amazon store logins
-- Game install, launch, updates, and cloud saves
+- Steam, Epic, GOG, and Amazon logins
+- Install, launch, updates, and cloud saves
 - Controller and touch support, HUD, and control editor
-- Steam DLC, Workshop, and branch support
-- Local diagnostics, logs, and user-initiated export
-- User-initiated compatibility and config lookups
-- Opt-in GOG recommendations with no affiliate links
-- Local shader caching and local/DeckThemes themes
+- Steam DLC, Workshop, and branches
+- Local diagnostics and logs
+- User-requested compatibility and config lookups
+- Opt-in GOG recommendations with direct links
+- Local shader cache and local/DeckThemes themes
 
 ## Build
 
@@ -74,14 +70,14 @@ No ads. No GameNative account. No telemetry. No paid upsells.
 
 ## Branches
 
-- `master` tracks upstream exactly.
+- `master` tracks upstream.
 - `rayoz12` is the fork integration branch.
 
-See [FORK_PRINCIPLES.md](FORK_PRINCIPLES.md), [QUESTIONABLE_PRACTICES.md](QUESTIONABLE_PRACTICES.md), and [HANDOFF.md](HANDOFF.md) for the policy and audit trail.
+See [FORK_PRINCIPLES.md](FORK_PRINCIPLES.md), [QUESTIONABLE_PRACTICES.md](QUESTIONABLE_PRACTICES.md), and [HANDOFF.md](HANDOFF.md).
 
 ## Privacy
 
-This build has no analytics, advertising, crash-reporting, or usage-tracking SDKs. Diagnostics stay on your device unless you export them. Recommendations are off by default and only share game identifiers with GOG after you opt in.
+No analytics, advertising, crash reporting, or usage tracking SDKs. Diagnostics stay on the device unless exported. Recommendations are off by default and send game identifiers to GOG only after opt-in.
 
 See the [Privacy Policy](PrivacyPolicy/README.md).
 
