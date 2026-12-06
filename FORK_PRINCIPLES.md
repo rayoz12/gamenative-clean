@@ -5,9 +5,9 @@ Status: living document. These principles decide what this fork keeps, changes, 
 ## Branch model
 
 - `master` tracks `utkarshdalal/GameNative:master` and must stay identical to upstream.
-- `clean` is the fork integration branch. It carries this document, the fork plan, and
+- `rayoz12` is the fork integration branch. It carries this document, the fork plan, and
   the merged fork changes.
-- Feature branches and PRs target `clean`, never `master`.
+- Feature branches and PRs target `rayoz12`, never `master`.
 - Keep the fork's own commits out of `master`; upstream can then be fast-forwarded
   without conflicts.
 
