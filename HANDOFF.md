@@ -27,7 +27,7 @@ Current refs at handoff:
 master                   41de9fdb  (upstream)
 clean                    61b9a66c  (merged PR #2 and PR #3; handoff commit)
 pr-2-remove-ads          aad08d23  (merged via PR #3)
-pr-5-remove-telemetry    3fc852c2  (PR #5, pending merge)
+pr-5-remove-telemetry    1be7032c  (PR #4 open, targets clean)
 ```
 
 ## PR status
@@ -39,9 +39,10 @@ pr-5-remove-telemetry    3fc852c2  (PR #5, pending merge)
 - **PR #3** — remove “Keeping this on helps support GameNative” from the
   recommendations setting — **merged** into `clean` as `64692596`.
   https://github.com/rayoz12/gamenative-clean/pull/3
-- **PR #5** — telemetry and automatic uploads — **implemented on
-  `pr-5-remove-telemetry` as `3fc852c2`**, built, installed, and verified on the
-  AYN Thor. Not merged yet.
+- **PR #5 / PR #4** — telemetry and automatic uploads — **implemented on
+  `pr-5-remove-telemetry`**, built, installed, and verified on the AYN Thor.
+  Open as https://github.com/rayoz12/gamenative-clean/pull/4 (targets `clean`).
+  Not merged yet.
 
 ## What PR #2 changed
 
@@ -199,6 +200,11 @@ Keep fork changes on `clean`; master should have no unique commits.
 ## Cautions
 
 - Do not run `sudo` or change system/device settings without explicit permission.
+- Upstream history contains a historical PostHog project key in
+  `gradle.properties`: added in `b198d5c9`, removed in `eec1e9ad`. It is a
+  write-only ingestion key (`phc_`), not a server/personal key, but upstream
+  should rotate it if that PostHog project is still active. The fork no longer
+  uses PostHog at all. Do not paste the key into new files or issues.
 - `/dev/kvm` was restored to its original `660 root:kvm` mode.
 - Workflow-file changes may need the GitHub `workflow` PAT scope.
 - The debug APK has a different signature from a signed release build; replacing
