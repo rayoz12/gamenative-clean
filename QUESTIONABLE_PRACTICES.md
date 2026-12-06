@@ -91,27 +91,6 @@ attribution.
 | Recommendation hero fetch | `data/RecommendationRepository.kt` | Calls `https://api.gamenative.app/api/games/hero` and receives recommendation/featured/boot-ad campaigns. | PR #2 removes ad/featured use. |
 | Community themes | `theme/CommunityThemeClient.kt`, `ui/screen/settings/ThemeManagerDialog.kt` | Uses the GameNative account session for community theme listing/install/delete. | PR #3 planned. |
 
-### FEX code-cache install name mismatch (local cache)
-
-| Where | What happens | Status |
-|---|---|---|
-| `utils/FexCodeCaches.kt` (`compile()` install loop) | The offline compiler writes `staging/<image>-<fileid>-0000000000000000.new`, but the installer only matches names ending `-0000000000000000`. It skips the output, then the staging cleanup deletes it. The compile itself exits 0 and logs success. | PR #5 keeps the local cache; this install defect is unfixed and needs a follow-up. |
-
-Observed on the AYN Thor (2026-12-06) with `FEXCore 2611-gn-13` and
-Persona 3 Reload:
-
-- 4 code maps kept, 21 images merged; `p3r.exe` recorded 590,943 blocks.
-- `FEXOfflineCompiler64.exe` exited 0 and reported “Successfully populated cache”.
-- The produced file was `staging/p3r.exe-...-0000000000000000.new` (593 MB).
-- `fex-emu/cache` stayed empty and `fex-codecache.json` gained no
-  `cacheName`/`builtBlocks`.
-- No uploads or telemetry were involved; this is a local-cache install bug.
-
-Likely fix: accept the `.new` suffix and rename it to the expected name (or
-strip `.new` before the move), then add a regression test around install naming
-and verify against this FEX pack. Do not assume `.new` is a partial file without
-checking: the compiler process has exited and reports success.
-
 ## 6. Accounts, money, and dark patterns
 
 | Practice | Where | What happens | Status |
@@ -174,6 +153,44 @@ These should not be removed just because they look similar:
 - Steam DRM/ownership checks. This fork is not a piracy tool and does not bypass
   ownership or store terms.
 
+## 11. Low-quality or AI-generated implementation mistakes
+
+These are not policy violations, but they are concrete examples of code that
+looks plausible, reports success, and then fails in a way that wastes time or
+destroys work. They are recorded so they get fixed instead of inherited.
+
+| Defect | Where | What happens | Status |
+|---|---|---|---|
+| FEX cache install name mismatch | `utils/FexCodeCaches.kt` (`compile()` install loop) | The offline compiler writes `staging/<image>-<fileid>-0000000000000000.new`, but the installer only matches names ending `-0000000000000000`. It skips the output, then the staging cleanup deletes it. The compile itself exits 0 and logs success. | Open; local cache produces no usable caches on `FEXCore 2611-gn-13`. |
+| Line-ending-sensitive test | `app/src/test/java/app/gamenative/optimize/OptimizeCyberpunkSettingsTest.kt` | `assertEquals(fixture.length - 2, after.length)` assumes the resource is checked out with LF. Under `core.autocrlf=true` the fixture has CRLF, the applier writes LF (the lever declares `UTF8UnixLF`), and the assertion fails by 60 bytes even though the edit is correct. The test measures the checkout, not the applier. | Open; passes on LF CI, fails in CRLF checkouts. |
+
+### FEX cache install details
+
+Observed on the AYN Thor (2026-12-06) with `FEXCore 2611-gn-13` and
+Persona 3 Reload:
+
+- 4 code maps kept, 21 images merged; `p3r.exe` recorded 590,943 blocks.
+- `FEXOfflineCompiler64.exe` exited 0 and reported “Successfully populated cache”.
+- The produced file was `staging/p3r.exe-...-0000000000000000.new` (593 MB).
+- `fex-emu/cache` stayed empty and `fex-codecache.json` gained no
+  `cacheName`/`builtBlocks`.
+- No uploads or telemetry were involved; this is a local-cache install bug.
+
+Likely fix: accept the `.new` suffix and rename it to the expected name (or
+strip `.new` before the move), then add a regression test around install naming
+and verify against this FEX pack. Do not assume `.new` is a partial file without
+checking: the compiler process has exited and reports success.
+
+### Line-ending test details
+
+The test resource is stored as LF but checked out as CRLF when
+`core.autocrlf=true`. The applier re-encodes the file as `UTF8UnixLF`, so 60
+CRLF endings become LF (`-60` bytes) and the two intended value edits account
+for the remaining `-2`. The expected length `fixture.length - 2` therefore
+describes a file the applier never writes in that checkout. Normalize the
+fixture (or pin the resource to LF with `.gitattributes`) before comparing
+lengths.
+
 ## Status summary
 
 | Area | PR |
@@ -183,4 +200,5 @@ These should not be removed just because they look similar:
 | AI help/trial/support suggestions | PR #4 |
 | PostHog, conversion tracking, FEX uploads, shader uploads, HTML5 telemetry | PR #5 (implemented) |
 | Local FEX code-cache install name mismatch | Follow-up fix needed |
+| Line-ending-sensitive Optimize test | Follow-up fix needed |
 | GOG seed data sharing, device attestation | Needs an explicit decision |
