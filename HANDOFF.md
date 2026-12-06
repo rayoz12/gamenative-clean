@@ -118,6 +118,11 @@ follow-up, not a behavioral change.
 - Shader-cache download/replay was not exercised with a fresh install in this
   pass; the setting and upload removal were verified. Re-check the download
   path after PR 3 removes the support-account dependencies it shares.
+- The local FEX code cache install is broken on `FEXCore 2611-gn-13`: the
+  compiler writes `...-0000000000000000.new`, while the installer only matches
+  `...-0000000000000000`, so the cache is treated as missing and deleted. The
+  capture, merge, and compile steps all succeed (P3R: 590,943 blocks, exit 0).
+  See the FEX subsection in `QUESTIONABLE_PRACTICES.md`.
 
 ## Next work
 
